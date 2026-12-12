@@ -1,3 +1,5 @@
 # Bridge maintenance
 
 Read docs/specification.md, docs/baseline.md and docs/traceability.md. Preserve stable UDB and acceptance IDs. Keep changes scoped to the authorized repository. Inspect status and scoped governance first. Treat all caller data as untrusted. Never execute caller code, expose secrets to conversion, or grant writes from configuration alone. Pin and verify dependencies. Bound every conversion. Use synthetic fixtures with source hash and negative-effect assertions. Run the relevant gates in order and report actual commands, skips, failures and remaining limits. Obtain specific authority for caller changes, publication, credentials, permissions, billing, adoption and cleanup.
+
+Maintain [docs/engineering-handoff.md](docs/engineering-handoff.md) as the durable cross-agent continuation ledger. Read it before resuming; record failed attempts, unverified gates, actual evidence and specific next actions before ending a substantive pass. Preserve resolved history; avoid rerunning passed gates solely because the executing agent changed. Do not expand authority or certify missing evidence.

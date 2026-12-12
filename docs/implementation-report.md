@@ -44,3 +44,5 @@ Start with [onboarding](onboarding.md) and the [user manual](user-guide.md). For
 ## Current candidate checkpoint
 
 Central core [23-test run](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48948728571) and [all-five publishing regression](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48948728605) passed at engine E 679e31d32caf83bf9d58ce0d799d0eee2b2e94aa. Candidate workflow W 702dab463888cb36a011fdfdbf951f77af326e7a and [paired caller example](examples/publishing/README.md) are on work only. The [publishing evidence](publishing.md#qualification-continuation--2026-12-12-utc) distinguishes expected safe GFM rejection from successful rich candidates, visual layout limitations, reproducibility results, simulated recovery and unperformed live checks. No production release or live upgrade performed.
+
+For targeted continuation, failed attempts and unresolved gates, see the [engineering handoff and escalation log](engineering-handoff.md).
