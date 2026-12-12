@@ -50,25 +50,58 @@ def repository(repo):
     return Snapshot(repo, publishing=True)
 
 
+ALT = "Three boxes labeled Source, Validate, and Publish, joined by arrows."
+CAPTION = "Figure A. Three stages in the synthetic archive workflow."
+MANUAL = "https://pandoc.org/MANUAL.html"
+
+
+def check_navigation(links):
+    assert MANUAL in links
+    for anchor in ("introduction", "tabular-records", "fn1", "fn2"):
+        assert any(url.endswith("#" + anchor) for url in links), anchor
+
+
 def content_checks(path, target):
     # These are fixture-specific checks; broader source parity is still open.
     if target == "docx":
         with zipfile.ZipFile(path) as z:
             documents = [ET.fromstring(z.read(n)) for n in ("word/document.xml", "word/footnotes.xml")]
             text = " ".join("".join(e.itertext()) for e in documents)
+            word = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+            body = documents[0]
+            assert any(e.get("descr") == ALT for e in body.iter())
+            assert any(e.get("Target") == MANUAL for e in ET.fromstring(z.read("word/_rels/document.xml.rels")))
+            refs = [e.get(word+"id") for e in body.iter(word+"footnoteReference")]
+            assert len(set(refs)) == 2 and set(refs) <= {e.get(word+"id") for e in documents[1].iter(word+"footnote")}
+            anchors = {e.get(word+"anchor") for e in body.iter(word+"hyperlink") if word+"anchor" in e.attrib}
+            assert len(anchors) == 2 and anchors <= {e.get(word+"name") for e in body.iter(word+"bookmarkStart")}
+            assert sum(e.get(word+"val", "").startswith("Heading") for e in body.iter(word+"pStyle")) >= 16
     elif target == "epub":
         with zipfile.ZipFile(path) as z:
-            text = " ".join(" ".join(ET.fromstring(z.read(n)).itertext()) for n in z.namelist() if n.endswith(".xhtml"))
+            docs = [ET.fromstring(z.read(n)) for n in z.namelist() if n.endswith(".xhtml")]
+            text = " ".join(" ".join(doc.itertext()) for doc in docs)
+            elements = [e for doc in docs for e in doc.iter()]
+            assert all(doc.get("lang") == "en-US" for doc in docs)
+            assert any(e.get("alt") == ALT for e in elements)
+            assert any(e.tag.endswith("}ol") and e.get("start") == "3" for e in elements)
+            assert ["checked" in e.attrib for e in elements if e.get("type") == "checkbox"] == EXPECTED["task_states"]
+            check_navigation([e.get("href", "") for e in elements])
     elif target == "html":
         p = Markup()
         p.feed(path.read_text())
         text = " ".join(p.text)
+        assert p.tasks == EXPECTED["task_states"] and str(EXPECTED["expected_ordered_list_start"]) in p.starts
+        assert p.language == "en-US" and [i.get("alt") for i in p.images] == [ALT]
+        assert p.tags["figcaption"] == 1 and p.tags["h1"] >= 8
+        check_navigation(p.links)
     else:
         if not shutil.which("pdftotext"):
             return ["PDF extraction tool unavailable; layout and text checks pending"]
         text = subprocess.check_output(["pdftotext", str(path), "-"], timeout=30).decode()
     # Normalize whitespace between XML runs, but do not claim exact text parity.
     compact = " ".join(text.split())
+    if target != "pdf":
+        assert CAPTION in compact and "left|right" in compact and "status=ready" in compact
     for sentinel in EXPECTED["sentinels"]:
         assert sentinel in compact, "Missing sentinel: " + sentinel
     for literal in ("CAT-0042", "12.50", "First observation.", "Second observation.",
