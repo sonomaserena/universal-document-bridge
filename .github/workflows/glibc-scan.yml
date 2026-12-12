@@ -16,7 +16,8 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12.14'
-      - run: python -m pip install --only-binary=:all: --require-hashes -r dependency-lock/requirements.txt
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r dependency-lock/requirements.txt
       - run: bash tests/glibc_scan.sh
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
