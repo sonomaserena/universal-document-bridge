@@ -4,7 +4,7 @@ Updated 2026-12-12 UTC. Owner direction: retain a durable, actionable log of unr
 
 ## Resume checkpoint
 
-- **0.1.0 released 2026-12-12.** Owner published release v0.1.0; tag at 0538bf096afea42ab09b8f5f4cd60dd0f4405310 on main. E `32d13a910c55c00fca81f82e8fe9d089296e1d9f`, W `2ee0a9ba1f7792a44cf346b0c849933c274b14da`, templates `d1db165a0067c7ee7a212f64e67e8344ba890d5e`. See [release record](release-candidate.md#010--released-2026-12-12) and the closing section below. Earlier branch: work (kept). Inspect the actual remote head before making changes.
+- **Maintenance mode** begins once the four archived qualification branches are deleted; see the [last two sections](#maintenance-mode--effective-when-the-four-branches-are-deleted). **0.1.0 released 2026-12-12.** Owner published release v0.1.0; tag at 0538bf096afea42ab09b8f5f4cd60dd0f4405310 on main. E `32d13a910c55c00fca81f82e8fe9d089296e1d9f`, W `2ee0a9ba1f7792a44cf346b0c849933c274b14da`, templates `d1db165a0067c7ee7a212f64e67e8344ba890d5e`. See [release record](release-candidate.md#010--released-2026-12-12) and the closing section below. Earlier branch: work (kept). Inspect the actual remote head before making changes.
 - Current rc.3 [pins and release procedure](release-candidate.md). Earlier candidate engine E: 679e31d32caf83bf9d58ce0d799d0eee2b2e94aa. Candidate reusable workflow W: 702dab463888cb36a011fdfdbf951f77af326e7a.
 - Existing Where Stars Hatch M3 integration remains on its independently verified pin; do not upgrade it implicitly.
 - [Current 30/30](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48957516074), [five targets](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48957516082) and [read-only caller](https://github.com/sonomaserena/udb-integration-test/actions/runs/48957548340) passed. [M5 disposition](m5-qualification.md#final-rc3-assessment--2026-12-12-utc).
@@ -180,3 +180,25 @@ git push origin 'refs/tags/archive/qualification/*'
 ```
 
 Then verify each remote tag resolves to the final commit above, delete the four branches, make glibc-scan.yml dispatch-only, record the result here and declare maintenance mode.
+
+### Archival tags verified; branch deletion pending — 2026-12-12 UTC
+
+Owner created the four annotated archival tags from GitHub Codespaces. Independently verified through the GitHub API: each `refs/tags/archive/qualification/*` is an annotated tag object with message "Archive of qualification/<name> at its final commit." and peels to the expected commit (a19 db6f5a3, glibc-patch bf0f637, glibc-scan 4613217, pandoc-314 691a383); each branch was still at that commit. v0.1.0 unchanged at 0538bf0.
+
+- **Scan workflow reconciled** at 98ba0fe77992d7c170efa5e7b0168db4e04834ed on main and work: glibc-scan.yml is dispatch-only. No code, workflow, example or action refers to a qualification branch.
+- **Branch deletion blocked here.** `git push --atomic origin --delete` of the four branches was refused with HTTP 403 by this session's git policy; nothing was deleted, not worked around. All evidence is safe under the tags, so deletion is housekeeping only. **Owner action** (Codespaces, as for the tags):
+
+```sh
+git push --atomic origin --delete qualification/a19 qualification/glibc-patch qualification/glibc-scan qualification/pandoc-314
+```
+
+**Final branch inventory once deleted:** branches `main` and `work` (identical); tags `v0.1.0` (release, 0538bf0) and `archive/qualification/{a19,glibc-patch,glibc-scan,pandoc-314}`. Evidence run links for those commits remain resolvable through the tags.
+
+## Maintenance mode — effective when the four branches are deleted
+
+UDB 0.1.0 is feature-complete for its released scope and enters maintenance mode once the deletion above is done.
+
+- **In scope without new authorization:** security fixes and dependency or advisory refreshes as 0.1.x patch releases, following the patch-first rule (pinned, checksum-verified, regressions plus a live upgrade/repeat/rollback rehearsal in udb-integration-test before release); rescans by dispatching glibc-scan.yml; diagnosing caller failures; keeping this ledger current.
+- **Needs owner authorization:** new features or profiles; widening scope (private-repository writes, protected branches, forks, PR sync, H-003–H-006 rich-output fidelity); new callers or caller upgrades; visibility, permission, billing or registry changes; tagging or publishing a release.
+- **Watch:** Ubuntu advisories for the Pandoc 3.14 bases and the locked glibc packages staying downloadable (conversion fails closed if they vanish); medium/low OS findings on each rescan.
+- **Callers:** where-stars-hatch and udb-integration-test pin W 2ee0a9b.
