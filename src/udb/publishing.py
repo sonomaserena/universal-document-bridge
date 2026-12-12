@@ -170,13 +170,27 @@ def run_writer(ast, directory, target):
                     "RESOURCE_LIMIT", "Reduce publishing complexity", "", 7)
             require(process.returncode not in {125, 126, 127}, "TOOLCHAIN_UNAVAILABLE",
                     "Check Docker and pinned publishing image", "", 6)
-            require(process.returncode == 0, "LOSS_MATERIAL",
-                    "Review isolated publishing writer diagnostics", "", 4)
+            if process.returncode != 0:
+                err.seek(0)
+                diagnostic = err.read(MIB).decode("utf-8", errors="replace").lower()
+                reasons = (
+                    (("fontspec error", "font cannot be found", "font not found"), "Check pinned image font availability"),
+                    (("xelatex not found",), "Check XeLaTeX installation in pinned image"),
+                    (("incompatible api", "incompatible pandoc", "api version"), "Check Pandoc JSON AST version compatibility"),
+                    (("read-only file system", "permission denied", "cannot write", "cannot open"), "Check isolated scratch-directory permissions"),
+                    (("missing character", "missing glyph"), "Check font glyph coverage"),
+                    (("latex error", "error producing pdf"), "Check isolated LaTeX writer and required packages"),
+                )
+                detail = next((label for needles, label in reasons if any(n in diagnostic for n in needles)),
+                              "Review isolated publishing writer diagnostics")
+                raise Failure("LOSS_MATERIAL", detail, "", 4)
             out.seek(0)
             return out.read()
 
 
 def xml(data):
+    # Allow only the fixed inert HTML5 doctype in EPUB XHTML.
+    data = re.sub(rb"<!DOCTYPE\s+html\s*>", b"", data, flags=re.I)
     require(b"<!DOCTYPE" not in data.upper() and b"<!ENTITY" not in data.upper(),
             "PATH_UNSAFE", "Review package XML")
     return ET.fromstring(data)
