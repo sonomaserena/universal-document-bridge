@@ -1,6 +1,13 @@
 # Changes
 
-## Unreleased publishing and M5 qualification candidate
+## 0.1.0-rc.3 · 2026-12-12 · unreleased
+
+- Engine E `67673c8d1f3989dacd0eade9b96ffc9a00e2d83e`, workflow W `ce5409066c06cd66bcaa88fba0e9eaa9e305f200`. [Paired template and release record](docs/release-candidate.md).
+- Move both immutable images to Ubuntu Pandoc 3.14. GFM profile 2, unchanged golden and schemas v1. One regeneration expected on migration. [Security review](docs/qualification-audit.md) records remaining glibc findings and license decision.
+- Fail closed on foreign PRs before checkout. Include hidden outputs from the dedicated publishing stage. Check generated hyperlinks, Word media relationships and HTML image bytes. Report language, alt and format review needs.
+- Verify task states, numbering, notes, navigation, descriptions, captions and PDF page fingerprints. Controlled visibility denial, exact signed branch recovery and read-only caller migration passed. [M5](docs/m5-qualification.md) lists release gates. No live caller upgrade.
+
+## Historical publishing and M5 qualification candidate
 
 - Engine E 679e31d32caf83bf9d58ce0d799d0eee2b2e94aa; workflow W 702dab463888cb36a011fdfdbf951f77af326e7a. Same internal rc.2 version string as earlier GFM-only candidate; use immutable SHAs, not the version string, to distinguish them.
 - Four opt-in artifact-only publishing adapters, immutable master fixture, conformance and native checks; private caller and controlled failure recovery verified.

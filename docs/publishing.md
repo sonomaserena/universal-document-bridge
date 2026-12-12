@@ -1,6 +1,6 @@
 # M4 publishing adapter candidate
 
-Status: implementation candidate on work; no new caller pin or production release. Current Where Stars Hatch integration remains on its existing verified GFM pin.
+Current results are in [rc.3 evidence](#rc3-evidence). Earlier checkpoints below describe the pins tested at the time. Current Where Stars Hatch integration remains on its existing verified GFM pin.
 
 The master fixture is [UDB-MASTER-001 v1.0.0](../tests/fixtures/udb-master-test/README.txt), copied byte-for-byte from the founder's ZIP. The expected-results inventory is immutable. Test its hashes before and after every run. A strict GFM material-loss rejection is expected on this rich source; separately verify supported positive Markdown.
 
@@ -58,3 +58,11 @@ M4 central conversion and conformance evidence is substantially stronger, but M4
 ## M5 follow-up
 
 Live rollback to prior GFM-only candidate, forward migration, disconnect and reconnect verified, including fresh eight-file artifacts and checksums after migration and reconnect. [M5 qualification](m5-qualification.md) provides exact evidence and outstanding gates. Final publishing regression passed at a8424d9; all five expectations and three EPUBCheck fixtures. Review-required status and artifact-only policy remain unchanged.
+
+## rc.3 evidence
+
+The new engine uses Pandoc 3.14 on both Ubuntu amd64 images. Compare [compatibility run](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48957056699), [artifact inspection](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48957225912), [focused checks](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48957393629) and [final regression](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48957516082). The immutable master fixture and golden were unchanged. Master DOCX, HTML and EPUB SHA-256 matched across the two builds. PDF differed in bytes. Poppler 24.02.0 extracted identical text (SHA-256 c6e8f781b34a5ed8c8cf64540429ddabf03a6eaf7430fdf3ea0b7a2dada06a67) and all five grayscale page hashes matched at scale-to 800. Tagged: no. This is automated comparison. Earlier human layout review applies to older pins. Recheck table splits and sparse pages visually before using the new outputs.
+
+- DOCX now checks embedded drawing references against actual package media and rejects unsafe external relationships in document.xml.rels. The fixture checks heading styles, note IDs, bookmarks, external destination and supplied image description.
+- HTML validates embedded image bytes and blocks unsafe generated links, duplicate IDs and additional active elements. EPUB checks generated XHTML links and active elements. Both fixture checks preserve en-US, start 3, checked/unchecked/checked, alternate text, caption, local navigation, note links and external destination. Protected pipe and equals literals passed in all four targets.
+- Publication reports identify engine version and flag missing language, empty image text and format-specific limitations. Review reading order, captions, alt quality, task semantics, color contrast, screen-reader output and layout per publication. The checks do not establish WCAG, EPUB Accessibility or PDF/UA compliance. No claim of general parity, PDF tagging or binary commit support. Runtime PDF inspection remains signature and end marker only. CI text/render and EPUBCheck checks are fixture-only.

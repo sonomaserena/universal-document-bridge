@@ -2,7 +2,9 @@
 
 Scope: founder approved a dedicated disposable caller for H-001/H-002 and remaining live compatibility tests. This does not authorize changes to Where Stars Hatch, production release, spending, or global policy changes.
 
-## Bootstrap
+## Historical bootstrap at 702dab4
+
+The owner subsequently made the disposable repository public. The linked example has advanced since bootstrap. For the exact historical pair read it at commit 504e246. Use the [release record](../release-candidate.md) for the new pins.
 
 Proposed repository: sonomaserena/udb-integration-test (private, initialized main branch with README; synthetic content only). Repository creation is unavailable through the current chat GitHub connector; no authenticated gh CLI is available in the local container. Owner can create the repository in GitHub and grant the installed GitHub app access if necessary. Do not reuse an existing production repository. If a repository with this name already exists, inspect and confirm it is the approved disposable caller before writes.
 
