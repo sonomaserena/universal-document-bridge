@@ -4,6 +4,7 @@ The conversion container is the security boundary; Pandoc's own --sandbox
 cannot be combined with citeproc/PDF and resource embedding in general.
 Only vetted AST and explicitly tracked local resources enter the container.
 """
+import base64
 import collections
 import io
 import json
@@ -19,6 +20,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
+from . import VERSION
 from .common import LIMIT, MIB, ROOT, Failure, digest, encode, require, safe, under
 from .convert import READER, local, nodes
 from .runtime import DOCKER, IMAGE, pandoc
@@ -34,6 +36,15 @@ MATH_COMMANDS = {
 IMAGE_SIGNATURES = {
     ".png": b"\x89PNG\r\n\x1a\n", ".jpg": b"\xff\xd8\xff", ".jpeg": b"\xff\xd8\xff", ".gif": b"GIF8"
 }
+
+
+def external_link(url):
+    # Check the writer's links too. Citeproc may add links from bibliography data.
+    parts = urlsplit(url)
+    return bool(url.isprintable() and url == url.strip() and "\\" not in url
+            and parts.username is None and parts.password is None
+            and ((parts.scheme in {"https", "http"} and parts.hostname)
+                 or (parts.scheme == "mailto" and not parts.netloc and parts.path)))
 
 
 def check_attributes(value, source):
@@ -126,8 +137,7 @@ def prepare(snap, source, directory, target=None):
                         "PATH_UNSAFE", "Use a tracked local image", source)
                 n["c"][2][0] = resource(parts.path, IMAGE_SIGNATURES)
             elif parts.scheme:
-                require(parts.scheme in {"https", "http", "mailto"} and not parts.username
-                        and (parts.scheme == "mailto" or parts.hostname),
+                require(external_link(url),
                         "PATH_UNSAFE", "Use safe external hyperlinks", source)
             else:
                 require(not parts.netloc and not parts.path and not parts.query
@@ -221,13 +231,25 @@ class Markup(HTMLParser):
         self.links = []
         self.images = []
         self.active = False
+        self.tasks = []
+        self.starts = []
+        self.language = None
 
     def handle_starttag(self, tag, attrs):
         self.tags[tag] += 1
         values = dict(attrs)
-        self.active |= tag in {"script", "iframe", "object", "embed", "form"} or any(
-            k.startswith("on") for k in values)
+        self.active |= tag in {"script", "iframe", "object", "embed", "form", "base", "link",
+                               "svg", "audio", "video", "source"} or any(
+            k.startswith("on") or k in {"srcset", "http-equiv", "ping", "formaction"} for k in values)
+        if tag == "input":
+            self.active |= values.get("type") != "checkbox"
+            self.tasks.append("checked" in values)
+        if tag == "ol":
+            self.starts.append(values.get("start", "1"))
+        if tag == "html":
+            self.language = values.get("lang")
         if "id" in values:
+            require(values["id"] not in self.ids, "LINK_UNRESOLVED", "Review duplicate HTML anchors", "", 4)
             self.ids.add(values["id"])
         if tag == "a" and "href" in values:
             self.links.append(values["href"])
@@ -259,7 +281,22 @@ def inspect_output(data, target, ast, dependencies):
                 require(tags["tbl"] >= counts["Table"] and tags["oMath"] >= counts["Math"]
                         and tags["footnoteReference"] >= counts["Note"]
                         and tags["drawing"] >= counts["Image"], "LOSS_MATERIAL", "Review missing Word structures", "", 4)
-                checks += ["Word ZIP, XML, tables, equations, footnote anchors and drawings"]
+                rels = xml(package.read("word/_rels/document.xml.rels"))
+                media = set()
+                for rel in rels:
+                    dest = rel.attrib["Target"]
+                    if rel.get("TargetMode") == "External":
+                        require(rel.get("Type", "").endswith("/hyperlink") and external_link(dest),
+                                "PATH_UNSAFE", "Review external Word relationship")
+                    elif rel.get("Type", "").endswith("/image"):
+                        require(dest.startswith("media/") and "word/" + dest in names,
+                                "LOSS_MATERIAL", "Repair Word media relationship", "", 4)
+                        media.add(rel.attrib["Id"])
+                embeds = [e.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}embed")
+                          for e in body.iter() if local_tag(e.tag) == "blip"]
+                require(len(embeds) >= counts["Image"] and set(embeds) <= media,
+                        "LOSS_MATERIAL", "Review unlinked Word drawings", "", 4)
+                checks += ["Word ZIP, XML, tables, equations, footnote anchors and media relationships"]
             else:
                 require(package.read("mimetype") == b"application/epub+zip"
                         and names[0] == "mimetype"
@@ -276,6 +313,18 @@ def inspect_output(data, target, ast, dependencies):
                     require(any("cover-image" in e.attrib.get("properties", "").split() for e in opf.iter()),
                             "LOSS_MATERIAL", "Review missing EPUB cover relationship", "", 4)
                 docs = [xml(package.read(n)) for n in names if n.endswith(".xhtml")]
+                for doc in docs:
+                    for element in doc.iter():
+                        tag = local_tag(element.tag)
+                        require(tag not in {"script", "iframe", "object", "embed", "form"}
+                                and not any(local_tag(a).lower().startswith("on") for a in element.attrib),
+                                "PATH_UNSAFE", "Review active EPUB markup")
+                        for attr, value in element.attrib.items():
+                            if local_tag(attr) in {"href", "src"}:
+                                ref = urlsplit(value)
+                                require((not ref.scheme and not ref.netloc and not value.startswith(("/", "\\")))
+                                        or (tag == "a" and external_link(value)),
+                                        "PATH_UNSAFE", "Review EPUB resource or hyperlink")
                 tags = collections.Counter(local_tag(e.tag) for doc in docs for e in doc.iter())
                 require(tags["table"] >= counts["Table"] and tags["math"] >= counts["Math"]
                         and tags["img"] >= counts["Image"], "LOSS_MATERIAL", "Review EPUB structures", "", 4)
@@ -287,10 +336,19 @@ def inspect_output(data, target, ast, dependencies):
     elif target == "html":
         parser = Markup()
         parser.feed(data.decode())
-        require(not parser.active, "PATH_UNSAFE", "Review active HTML")
+        parser.close()
+        require(not parser.active and all(u and (u.startswith("#") or external_link(u)) for u in parser.links),
+                "PATH_UNSAFE", "Review active HTML or unsafe hyperlinks")
+        expected = {sha for p, sha in dependencies.items() if PurePosixPath(p).suffix.lower() in IMAGE_SIGNATURES}
+        embedded = set()
+        for image in parser.images:
+            prefix, _, payload = image.get("src", "").partition(",")
+            require(prefix in {"data:image/png;base64", "data:image/jpeg;base64", "data:image/gif;base64"},
+                    "PATH_UNSAFE", "Review embedded HTML image type")
+            embedded.add(digest(base64.b64decode(payload, validate=True)))
+        require(embedded == expected, "LOSS_MATERIAL", "Review changed HTML media", "", 4)
         require(parser.tags["table"] >= counts["Table"] and parser.tags["math"] >= counts["Math"]
-                and parser.tags["img"] >= counts["Image"]
-                and all(i.get("src", "").startswith("data:image/") for i in parser.images),
+                and parser.tags["img"] == counts["Image"],
                 "LOSS_MATERIAL", "Review HTML structures and embedded images", "", 4)
         require(all(not u.startswith("#") or unquote(u[1:]) in parser.ids for u in parser.links),
                 "LINK_UNRESOLVED", "Review HTML anchors", "", 4)
@@ -328,13 +386,22 @@ def export(snap, source, target):
         checks = inspect_output(data, target, ast, dependencies)
     # A native package check alone does not certify source parity, layout, or
     # reproducibility. The candidate is retained for review, not auto-committed.
+    limitations = ["Review semantic fidelity, reading order, layout and accessibility before use.",
+                   "Committed binary outputs remain disabled."]
+    if target == "pdf":
+        limitations.append("Untagged PDF profile. Check text, links and pagination. Bytes can vary.")
+    elif target == "docx":
+        limitations.append("Review table page breaks, headings and reading order in Word.")
+    if "lang" not in ast["meta"]:
+        limitations.append("Document language unspecified. Review language metadata.")
+    if any(n["t"] == "Image" and not n["c"][1] for n in nodes(ast["blocks"])):
+        limitations.append("Empty image text. Confirm decorative intent or supply alternative text.")
     return data, dict(
         source=source, target=target, source_sha256=digest(snap.read(source)),
         mappings=["EPUB title derived from first-level heading"] if derived_title else [],
         dependencies=dependencies, output_sha256=digest(data), bytes=len(data),
         status="review_required", checks=checks,
-        limitations=["Native package checks are bounded; semantic/layout parity and repeatability are not certified.",
-                     "Committed binary outputs remain disabled."],
+        limitations=limitations,
     )
 
 
@@ -368,7 +435,7 @@ def publish_all(snap, folder, targets=None):
                 entries.append(dict(source=source, target=target, status="blocked",
                                     code="PUBLISHING_UNAVAILABLE", detail="Review toolchain, package and source syntax"))
     snap.verify_sources()
-    summary = dict(schema_version=1, source_sha=snap.sha, entries=entries,
+    summary = dict(schema_version=1, engine_version=VERSION, source_sha=snap.sha, entries=entries,
                    status="partial" if any(e["status"] == "blocked" for e in entries) else "review_required")
     (folder / "report.json").write_bytes(encode(summary))
     return summary

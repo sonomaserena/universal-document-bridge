@@ -1,4 +1,5 @@
 -abbreviations
+-alerts
 +all_symbols_escapable
 -angle_brackets_escapable
 -ascii_identifiers
@@ -9,7 +10,6 @@
 +blank_before_header
 +bracketed_spans
 +citations
--compact_definition_lists
 +definition_lists
 -east_asian_line_breaks
 -emoji
@@ -26,6 +26,7 @@
 -gutenberg
 -hard_line_breaks
 +header_attributes
++table_attributes
 -ignore_line_breaks
 +implicit_figures
 +implicit_header_references

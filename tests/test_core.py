@@ -100,6 +100,13 @@ class Core(Repo):
         self.assertFails("RESOURCE_LIMIT", pandoc, b"", "markdown", "json", time.monotonic() - 1)
         self.assertEqual(canary.read_text(), "canary")
 
+    def test_A06_locked_extensions(self):
+        for dialect in ("markdown", "gfm"):
+            actual = subprocess.check_output(
+                DOCKER + FLAGS + [IMAGE, "--list-extensions=" + dialect], timeout=20
+            )
+            self.assertEqual(actual, (ROOT / "profiles" / (dialect + ".txt")).read_bytes())
+
     def test_A21_size(self):
         self.put(GUIDE, b"x" * (10 * MIB + 1))
         self.commit()

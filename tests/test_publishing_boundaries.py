@@ -1,4 +1,5 @@
 """Focused qualification for opt-in publishing: no caller writes."""
+import base64
 import json
 import tempfile
 import time
@@ -9,7 +10,7 @@ from unittest.mock import patch
 from support import Repo
 from udb.common import Failure, digest
 from udb.inventory import Snapshot
-from udb.publishing import prepare, publish_all, xml
+from udb.publishing import inspect_output, prepare, publish_all, xml
 from udb.publishing_automation import authorize, workflow_staging
 
 
@@ -95,3 +96,16 @@ class PublishingBoundaries(Repo):
             with self.assertRaises(Failure) as error:
                 xml(body)
             self.assertEqual(error.exception.code, "PATH_UNSAFE")
+
+    def test_A24_writer_boundary_checks_generated_links_and_media(self):
+        ast = {"blocks": []}
+        for data in (b'<a href="javascript:void(0)">citation</a>',
+                     b'<base href="https://example.invalid/">',
+                     b'<img src="data:image/svg+xml;base64,AAAA">',
+                     b'<meta http-equiv="refresh" content="0">'):
+            self.assertFails("PATH_UNSAFE", inspect_output, data, "html", ast, {})
+        self.assertFails("LINK_UNRESOLVED", inspect_output, b'<i id="a"></i><i id="a"></i>', "html", ast, {})
+        ast["blocks"] = [{"t": "Image"}]
+        data = b'<img alt="test" src="data:image/png;base64,' + base64.b64encode(b"fixture") + b'">'
+        self.assertFails("LOSS_MATERIAL", inspect_output, data, "html", ast, {"a.png": digest(b"other")})
+        inspect_output(data, "html", ast, {"a.png": digest(b"fixture")})

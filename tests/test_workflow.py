@@ -29,8 +29,11 @@ class Workflow(unittest.TestCase):
             self.assertNotIn("secrets:", source)
             for pin in re.findall(r"uses: (\S+)", source):
                 self.assertRegex(pin, r"@[0-9a-f]{40}$")
-        for job in workflow["jobs"].values():
-            self.assertFalse(job["steps"][0]["with"]["persist-credentials"])
+        build = workflow["jobs"]["build"]["steps"]
+        self.assertIn("github.event.pull_request.head.repo.full_name != github.repository", build[0]["if"])
+        self.assertIn("exit 1", build[0]["run"])
+        for checkout in (build[1], gated["steps"][0]):
+            self.assertFalse(checkout["with"]["persist-credentials"])
         self.assertTrue(gated["steps"][1]["with"]["skip-decompress"])
         self.assertIn("needs.build.outputs.report_artifact", gated["steps"][1]["with"]["artifact-ids"])
 

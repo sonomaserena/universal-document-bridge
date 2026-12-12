@@ -3,7 +3,9 @@ on:
   push:
     branches: [work]
     paths:
-      - 'src/udb/publishing.py'
+      - 'src/udb/**'
+      - 'dependency-lock/**'
+      - 'profiles/**'
       - 'publishing-lock/**'
       - 'tests/publishing_regression.py'
       - 'tests/test_release_qualification.py'
@@ -26,6 +28,11 @@ jobs:
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r dependency-lock/requirements.txt
       - run: docker pull "$(cat dependency-lock/image)"
+      - name: Install fixture-only PDF inspection tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends poppler-utils=24.02.0-1ubuntu9.11
+          pdftotext -v
       - run: |
           status=0
           for target in gfm docx html epub pdf; do
@@ -33,6 +40,15 @@ jobs:
             PYTHONPATH=src python tests/publishing_regression.py "$target" "$RUNNER_TEMP/udb-publishing/$target" || status=1
           done
           exit "$status"
+      - name: Record synthetic PDF accessibility, text and page fingerprints
+        if: always()
+        working-directory: ${{ runner.temp }}/udb-publishing/pdf
+        run: |
+          set -euo pipefail
+          pdfinfo master.pdf
+          pdftotext master.pdf - | sha256sum
+          pdftoppm -scale-to 800 -gray master.pdf "$RUNNER_TEMP/page"
+          sha256sum "$RUNNER_TEMP"/page-*.pgm
       - name: Validate EPUB 3 packages against pinned official EPUBCheck
         if: always()
         run: |
