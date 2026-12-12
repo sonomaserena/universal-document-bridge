@@ -1,0 +1,96 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "config_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "toolchain_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "const": "gfm"
+          },
+          "path": {
+            "type": "string"
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "output_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "dependency_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4096,
+            "uniqueItems": true
+          },
+          "profile_version": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "retained_orphan"
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4096,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "path",
+          "source_digest",
+          "output_digest",
+          "dependency_digest",
+          "dependencies",
+          "profile_version",
+          "status",
+          "warnings"
+        ]
+      },
+      "maxItems": 4096,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "config_digest",
+    "toolchain_digest",
+    "engine_version",
+    "entries"
+  ]
+}

@@ -5,7 +5,9 @@ import time
 from pathlib import Path
 
 from .common import Failure, encode, require
-from .convert import Converter
+from .bundle import build, verify, load_bundle, publish, read_json
+from .plan import Plan
+from .common import digest, MIB
 from .inventory import Snapshot
 from .report import report
 from .runtime import pandoc
@@ -21,30 +23,54 @@ def staging(snap, name):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["validate-config", "build", "doctor", "check"])
+    parser.add_argument("command", choices=["validate-config", "build", "doctor", "check", "plan", "verify", "reconcile"])
     parser.add_argument("--repo", required=True)
     parser.add_argument("--config", default=".udb.yml")
     parser.add_argument("--out")
+    parser.add_argument("--plan", type=Path)
+    parser.add_argument("--bundle", type=Path)
+    parser.add_argument("--trusted-manifest")
+    parser.add_argument("--bundle-digest")
+    parser.add_argument("--repository", default="local")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--require-clean", action="store_true")
     args = parser.parse_args()
     snap = None
     try:
         snap = Snapshot(args.repo, args.config)
-        conv = None
+        result = report(snap)
         if args.command == "doctor":
             pandoc(b"# Probe", "markdown", "json", time.monotonic()+60)
-        if args.command in ("build", "check"):
-            conv = Converter(snap)
-            files = {dest: conv.render(path) for path, dest in snap.mapping.items()}
-            snap.verify_sources()
-            if args.command == "build":
+            result["checks"].append("isolated Pandoc")
+        elif args.command != "validate-config":
+            plan = Plan(snap, args.trusted_manifest, args.repository)
+            if args.command == "plan":
                 require(args.out, "CONFIG_INVALID", "Specify --out", "", 2)
-                folder = staging(snap, args.out)
-                folder.mkdir(mode=0o700)
-                for name, content in files.items():
-                    file = folder / name
-                    file.parent.mkdir(parents=True, exist_ok=True)
-                    file.write_bytes(content)
-        print(encode(report(snap, conv)).decode(), end="")
+                publish(staging(snap, args.out), encode(plan.data))
+                result = plan.data
+            else:
+                if args.command in ("verify", "reconcile"):
+                    require(args.command != "reconcile" or args.dry_run, "ACCESS_DENIED", "Use --dry-run")
+                    require(args.bundle and args.bundle_digest, "CONFIG_INVALID",
+                            "Specify --bundle and independent --bundle-digest", "", 2)
+                    bundle = load_bundle(args.bundle, args.bundle_digest)
+                else:
+                    if args.plan:
+                        require(read_json(args.plan, 16*MIB) == plan.data, "STALE_HEAD", "Regenerate plan", "", 5)
+                    bundle = build(plan)
+                changes = verify(plan, bundle)
+                raw = encode(bundle)
+                if args.command == "build":
+                    require(args.out, "CONFIG_INVALID", "Specify --out", "", 2)
+                    folder = staging(snap, args.out)
+                    with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
+                        publish(Path(tmp) / "bundle.json", raw)
+                        Path(tmp).rename(folder)
+                result = dict(bundle["report"], bundle_digest=digest(raw),
+                              plan_digest=digest(encode(plan.data)), changes=sorted(changes))
+                if changes and args.require_clean:
+                    raise Failure("STALE_HEAD", "Reconcile managed files", "", 5)
+        print(encode(result).decode(), end="")
         return 0
     except Failure as problem:
         error = problem

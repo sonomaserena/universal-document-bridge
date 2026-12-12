@@ -83,6 +83,18 @@
     },
     "counts": {
       "type": "object"
+    },
+    "plan_digest": {
+      "type": "string"
+    },
+    "bundle_digest": {
+      "type": "string"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
   },
   "required": [
