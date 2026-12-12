@@ -1,5 +1,17 @@
 name: Bridge regression
 on:
+  push:
+    branches: [main, work]
+    paths:
+      - '.github/workflows/**'
+      - 'action.yml'
+      - 'src/**'
+      - 'schemas/**'
+      - 'profiles/**'
+      - 'tests/**'
+      - 'examples/**'
+      - 'dependency-lock/**'
+      - 'udb'
   workflow_dispatch:
   pull_request:
     branches: [main]

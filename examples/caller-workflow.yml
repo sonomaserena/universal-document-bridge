@@ -1,0 +1,30 @@
+name: Universal Document Bridge
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@c11ad3cf121d2761e11b8b9283901926441014ab
+    with:
+      mode: check
+      sync_strategy: artifact_only
+  sync:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: write
+    concurrency:
+      group: udb-main
+      cancel-in-progress: false
+    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@c11ad3cf121d2761e11b8b9283901926441014ab
+    with:
+      mode: sync
+      sync_strategy: direct
