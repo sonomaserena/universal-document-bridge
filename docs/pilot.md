@@ -17,6 +17,12 @@ On 2026-12-12 the owner authorized a PR-only public pilot. Initial remote main w
 | Manifest | 41d28a49b71f8aa68d68cddfd8a0d18023bc5229be1e4bc06cad2118a5629fa8 |
 | Bundle | 69a1502b3212ebd9f4a57ef94b85df8676d3ec4c4848f6ae9b2ccba599862b36 |
 
+## Follow-up and retry boundary
+
+The [maintainer follow-up](https://github.com/sonomaserena/where-stars-hatch/commit/8225593ed9854a179f71fbd3cd465a8773737ded) recorded the retained branch in the caller's required governance register and scoped push and PR events to the pilot. PR checks also cover the caller workflow. The generated commit itself touched only the two approved paths. Both deployment workflows remained byte-identical. Actionlint passed. The GitHub run query for the follow-up returned zero runs. `python3 governance/check.py --verify 8225593ed9854a179f71fbd3cd465a8773737ded` confirmed all 36 non-main heads, the register, instruction pointers and remote ancestry.
+
+This pilot uses path filters because the game repository has unrelated deployment activity and a finite, self-contained input set. A fresh workflow dispatch on main performs a complete reconciliation after a workflow-only update or if GitHub omits a path-filtered event. Review the filters alongside any future resource changes. A fresh local plan after the maintainer follow-up still proposed exactly the two generated paths, with the same canonical hash. Preserve the failed run's evidence branch. Wait for the owner's PR permission confirmation before dispatching a fresh attempt on current main.
+
 ## Observed checks
 
 - `git diff --name-only 3e3d596 7f43ec6` returned exactly .udb/manifest.json and docs/published/bridge/start.md. Both matched the preview. GitHub reported valid signature, author github-actions[bot], correct parent and plan/manifest trailers. GitHub HTML rendering of the generated file included the two headings, matching anchor, three checkboxes and footnotes.
