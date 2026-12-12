@@ -32,3 +32,5 @@ jobs:
           python -m pip install --only-binary=:all: --require-hashes -r dependency-lock/requirements.txt
       - run: docker pull "$(cat dependency-lock/image)"
       - run: PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: Bounded core performance measurement
+        run: PYTHONPATH=src python tests/benchmark.py

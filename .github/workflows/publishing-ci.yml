@@ -6,6 +6,7 @@ on:
       - 'src/udb/publishing.py'
       - 'publishing-lock/**'
       - 'tests/publishing_regression.py'
+      - 'tests/test_release_qualification.py'
       - 'tests/fixtures/udb-master-test/**'
       - '.github/workflows/publishing-ci.yml'
   workflow_dispatch:
