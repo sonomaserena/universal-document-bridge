@@ -65,3 +65,19 @@ class ReleaseExample(unittest.TestCase):
         self.assertEqual(jobs["publish"]["needs"], "sync")
         self.assertEqual(jobs["check"]["permissions"], {"contents": "read"})
         self.assertEqual(jobs["sync"]["permissions"], {"contents": "write"})
+
+    def test_rc3_workflow_distribution(self):
+        # Verify every example resolves the same W, and both reusable workflows use E.
+        workflow = "ce5409066c06cd66bcaa88fba0e9eaa9e305f200"
+        engine = "67673c8d1f3989dacd0eade9b96ffc9a00e2d83e"
+        for path in ("examples/caller-workflow.yml", "examples/pull-request/udb.yml",
+                     "docs/examples/publishing/udb.yml"):
+            for job in yaml.safe_load((ROOT / path).read_text())["jobs"].values():
+                self.assertTrue(job["uses"].endswith("@" + workflow))
+        bridge = yaml.safe_load((ROOT / ".github/workflows/bridge.yml").read_text())
+        for job in bridge["jobs"].values():
+            self.assertEqual([s["uses"] for s in job["steps"]
+                              if s.get("uses", "").startswith("sonomaserena/")],
+                             ["sonomaserena/universal-document-bridge@" + engine])
+        publish = yaml.safe_load((ROOT / ".github/workflows/publish.yml").read_text())
+        self.assertEqual(publish["jobs"]["publish"]["steps"][1]["with"]["ref"], engine)
