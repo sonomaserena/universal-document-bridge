@@ -39,3 +39,7 @@ UDB-20 | AGENTS.md, docs/traceability.md, docs/implementation-report.md | A01, A
 | A28 | [Audit](qualification-audit.md), [benchmark and verdict](m5-qualification.md) | Recorded with blockers. Costs unknown |
 
 Separate §21 event probes remain unverified for cancellation immediately before/during sync, changes during optional publishing and an actual hostile fork. In-flight cancellation needs current head and signed history inspection before fresh dispatch. Do not infer those outcomes from simulated races. Required downstream checks, signed merge preservation and any caller-specific governance must be verified before enabling the corresponding mode.
+
+## Exact rc.3 public direct GFM rehearsal overlay
+
+A15 signed managed write and fresh no-op passed with current pins; A27 compatible pin rollback passed. Forward migration passed both jobs, signed bot ebd04823ad8d268178db0224832950405f9eb772 changed only manifest, restored exact rc.3 manifest blob and all six document blobs. Caller remains on exact rc.3 workflow. See [release candidate](release-candidate.md). This does not satisfy A16/A18, private rc.3 write, final stable-pin rehearsal or release authorization.
