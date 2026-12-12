@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: sonomaserena/universal-document-bridge
-          ref: 2793154c611d489eddc7c581e978ea1ce24958c2
+          ref: 90ac60a120c7e11f50ff4d5885fc8b8ee7fe6fb3
           path: engine
           persist-credentials: false
           fetch-depth: 1
