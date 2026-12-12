@@ -9,7 +9,7 @@ from support import Repo
 from udb.common import MIB, ROOT, digest
 from udb.config import load
 from udb.convert import Converter, parity
-from udb.runtime import DOCKER, FLAGS, IMAGE, pandoc
+from udb.runtime import DOCKER, FLAGS, IMAGE, pandoc, prepare_image
 
 PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
@@ -92,7 +92,7 @@ class Core(Repo):
         test "$(id -u)" = 65534 && test ! -w / && ! grep -q eth /proc/net/dev &&
         grep -q 'NoNewPrivs:.*1' /proc/self/status && grep -q 'CapEff:.*0000000000000000' /proc/self/status"""
         subprocess.run(
-            DOCKER + FLAGS + ["--entrypoint", "/bin/sh", IMAGE, "-c", probe, "probe", str(canary)],
+            DOCKER + FLAGS + ["--entrypoint", "/bin/sh", prepare_image(IMAGE), "-c", probe, "probe", str(canary)],
             check=True,
             env=dict(os.environ, UDB_CANARY="canary"),
             timeout=20,
@@ -103,7 +103,7 @@ class Core(Repo):
     def test_A06_locked_extensions(self):
         for dialect in ("markdown", "gfm"):
             actual = subprocess.check_output(
-                DOCKER + FLAGS + [IMAGE, "--list-extensions=" + dialect], timeout=20
+                DOCKER + FLAGS + [prepare_image(IMAGE), "--list-extensions=" + dialect], timeout=20
             )
             self.assertEqual(actual, (ROOT / "profiles" / (dialect + ".txt")).read_bytes())
 

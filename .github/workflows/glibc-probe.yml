@@ -4,7 +4,7 @@ on:
     branches: [qualification/glibc-patch]
     paths:
       - '.github/workflows/glibc-probe.yml'
-      - 'tests/glibc_probe.py'
+      - 'tests/glibc_scan.sh'
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,23 +16,15 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Acquire exact patch package hashes from signed Ubuntu APT metadata
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/udb-glibc-probe"
-          docker pull "$(cat dependency-lock/image)"
-          docker run --rm --user 0:0 --entrypoint /bin/sh "$(cat dependency-lock/image)" -ec '
-            apt-get update >&2
-            mkdir /tmp/udb-packages
-            cd /tmp/udb-packages
-            apt-get download libc6=2.39-0ubuntu8.13 libc-bin=2.39-0ubuntu8.13 >&2
-            sha256sum ./*.deb
-          ' | tee "$RUNNER_TEMP/udb-glibc-probe/package-sha256.txt"
-          test "$(wc -l < "$RUNNER_TEMP/udb-glibc-probe/package-sha256.txt")" = 2
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.14'
+      - run: python -m pip install --only-binary=:all: --require-hashes -r dependency-lock/requirements.txt
+      - run: bash tests/glibc_scan.sh
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: glibc-probe-evidence
-          path: ${{ runner.temp }}/udb-glibc-probe/
+          name: patched-image-advisory-evidence
+          path: ${{ runner.temp }}/udb-security-scan/
           if-no-files-found: error
           retention-days: 7

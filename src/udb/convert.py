@@ -5,7 +5,7 @@ import time
 from urllib.parse import quote, unquote, urlsplit
 
 from .common import Failure, encode, require, safe, under
-from .runtime import pandoc
+from .runtime import IMAGE, pandoc, prepare_image
 
 READER = "markdown-smart-latex_macros+gfm_auto_identifiers"
 TARGET = "gfm"
@@ -82,6 +82,7 @@ class Converter:
             raw = self.snap.read(path)
             require(b"\0" not in raw, "LOSS_MATERIAL", "Remove binary content", path, 4)
             raw.decode()
+            prepare_image(IMAGE)
             end = time.monotonic() + 60
             ast = json.loads(pandoc(raw, READER, "json", end))
             self.deadlines[path] = end - time.monotonic()

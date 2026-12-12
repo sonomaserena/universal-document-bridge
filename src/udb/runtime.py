@@ -4,6 +4,7 @@ import time
 import uuid
 
 from .common import MIB, ROOT, Failure, require
+from .image_patch import prepare_image
 
 IMAGE = (ROOT / "dependency-lock/image").read_text().strip()
 DOCKER = ["docker", "--host=unix:///var/run/docker.sock"]
@@ -14,6 +15,8 @@ FLAGS = """run -i --rm --pull=never --read-only --network none --user 65534:6553
 
 
 def pandoc(data, reader, writer, deadline):
+    require(time.monotonic() < deadline, "RESOURCE_LIMIT", "Reduce conversion complexity", "", 7)
+    image = prepare_image(IMAGE)
     name = "udb-" + uuid.uuid4().hex
     args = (
         DOCKER
@@ -21,7 +24,7 @@ def pandoc(data, reader, writer, deadline):
         + [
             "--name",
             name,
-            IMAGE,
+            image,
             "--sandbox",
             "--fail-if-warnings",
             "--wrap=none",

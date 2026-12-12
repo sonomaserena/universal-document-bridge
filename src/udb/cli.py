@@ -9,7 +9,7 @@ from .common import MIB, Failure, digest, encode, require
 from .inventory import Snapshot
 from .plan import Plan
 from .report import report
-from .runtime import pandoc
+from .runtime import IMAGE, pandoc, prepare_image
 
 
 def staging(snap, name):
@@ -54,6 +54,7 @@ def main():
             return 4 if result["status"] == "partial" else 0
         result = report(snap)
         if args.command == "doctor":
+            prepare_image(IMAGE)
             pandoc(b"# Probe", "markdown", "json", time.monotonic() + 60)
             result["checks"].append("isolated Pandoc")
         elif args.command != "validate-config":
