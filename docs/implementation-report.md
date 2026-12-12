@@ -75,3 +75,7 @@ Started at remote work 504e2468c1f29829fbbb4dc0360bae5191273f8e. Clean local boo
 ## rc.3 exact-pin write qualification
 
 Owner selected proprietary ownership and authorized disposable public direct GFM rehearsal. [Write 48958612412](https://github.com/sonomaserena/udb-integration-test/actions/runs/48958612412), [clean repeat 48958749415](https://github.com/sonomaserena/udb-integration-test/actions/runs/48958749415) and [rollback 48958808058](https://github.com/sonomaserena/udb-integration-test/actions/runs/48958808058) passed. Forward migration passed both jobs, signed bot ebd04823ad8d268178db0224832950405f9eb772 changed only manifest, restored exact rc.3 manifest blob and all six document blobs. Caller remains on exact rc.3 workflow. See [release candidate](release-candidate.md) for exact evidence and prepared scoped stable sequence. Release still withheld.
+
+## Security patch qualification
+
+Owner selected patch before release. [Security audit checkpoint](qualification-audit.md#patch-first-qualification-checkpoint--2026-12-12-utc) records patch source 81e363a, 33/33 hosted core tests, five passing target expectations, and three clean EPUBCheck cases. Independent scanner runs failed before any job started; no refreshed vulnerability count claimed. No new release pins, deployment or caller upgrades.

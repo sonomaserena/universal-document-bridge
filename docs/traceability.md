@@ -43,3 +43,7 @@ Separate §21 event probes remain unverified for cancellation immediately before
 ## Exact rc.3 public direct GFM rehearsal overlay
 
 A15 signed managed write and fresh no-op passed with current pins; A27 compatible pin rollback passed. Forward migration passed both jobs, signed bot ebd04823ad8d268178db0224832950405f9eb772 changed only manifest, restored exact rc.3 manifest blob and all six document blobs. Caller remains on exact rc.3 workflow. See [release candidate](release-candidate.md). This does not satisfy A16/A18, private rc.3 write, final stable-pin rehearsal or release authorization.
+
+## Security patch overlay
+
+UDB-13/UDB-17/A20/A21/A28: source patch 81e363a adds exact signed-APT-derived package checksum lock and network-disabled local preparation, uses verified image ID in isolated converters. 33 tests and five publishing expectations passed; patched scanner evidence and stable-pin live rehearsal pending. See [audit](qualification-audit.md#patch-first-qualification-checkpoint--2026-12-12-utc).

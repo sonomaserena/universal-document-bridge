@@ -30,3 +30,8 @@ First implementation of strict v1 configuration, GFM profile 1, isolated Pandoc 
 - Linux CPython 3.12.14 dependencies in dependency-lock/requirements.txt
 
 No production release tag. Optional publishing and production qualification depend on the live integration gate.
+
+## Unreleased patch-first security work
+
+- Corrected glibc 2.39-0ubuntu8.13 package pair SHA-256 locked and applied locally to exact Pandoc 3.14 Ubuntu bases, with installed version checks and isolated converters. No registry distribution.
+- 33 core tests and five target expectations passed at 81e363a. Independent scanner startup blocked; release and stable exact-pin rehearsal remain pending.
