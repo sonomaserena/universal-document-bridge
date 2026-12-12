@@ -1,6 +1,6 @@
 # Changes
 
-## 0.1.0 · 2026-12-12 · [released](https://github.com/sonomaserena/universal-document-bridge/releases/tag/v0.1.0)
+## 0.1.0 · 2026-12-12 · [release](https://github.com/sonomaserena/universal-document-bridge/releases/tag/v0.1.0)
 
 - Engine E `32d13a910c55c00fca81f82e8fe9d089296e1d9f`, workflow W `2ee0a9ba1f7792a44cf346b0c849933c274b14da`, caller templates `d1db165a0067c7ee7a212f64e67e8344ba890d5e`. [Release record](docs/release-candidate.md#010--released-2026-12-12).
 - Patched glibc: the corrected Ubuntu 2.39-0ubuntu8.13 libc6/libc-bin pair is fetched by locked SHA-256 and applied on the runner to the unchanged Pandoc 3.14 Ubuntu bases. Wrong checksums or missing packages fail closed; conversion never falls back to the unpatched base. No image is published.
