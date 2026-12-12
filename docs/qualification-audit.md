@@ -33,3 +33,7 @@ The reusable check blocks foreign PR heads before checkout and repeats the check
 ## Ownership decision follow-up
 
 The owner elected proprietary project ownership with third-party compliance on 2026-12-12. See [ownership record](ownership-and-licensing.md). Existing public repository terms still apply. Do not treat this as final third-party clearance or residual security risk acceptance. No new redistribution authorized.
+
+### Residual advisory verification
+
+Canonical's [USN-9730-1](https://ubuntu.com/security/notices/USN-9730-1), published 2026-12-08, confirms CVE-2026-136270 is local privilege escalation involving glibc's handling of OUTPUT_CHARSET in AT_SECURE programs and lists Ubuntu 24.04 libc6 2.39-0ubuntu8.13 as corrected. Existing rc.3 images remain at 2.39-0ubuntu8.9 per the recorded scan. Public Docker Hub tag metadata endpoints could not be retrieved in the current review, so a patched official image digest has not been verified. Do not claim the CVE fixed; no owner acceptance of residual risk. Prefer patched upstream image and retest. Alternative is explicit scoped risk disposition for trusted-source-only unprotected direct GFM after reviewing enforced non-root/no-new-privileges/no-capability/network isolation and recording expiry/recheck criteria. No custom image distribution, package upgrade at conversion runtime, or unapproved risk acceptance.
