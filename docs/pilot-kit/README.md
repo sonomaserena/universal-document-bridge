@@ -19,3 +19,7 @@ Use the exact config and workflow from [the paired publishing example](../exampl
 ## Hosted rehearsal
 
 The focused test tests/test_publishing_entrypoint.py exercises the actual read-only automation entry point in the central hosted regression, using a synthetic Git repo and synthetic trusted-event metadata. It tests a real missing resource, successful HTML retained despite a blocked sibling, corrected committed input, and a same-revision repeat. It deliberately does not claim actual reusable workflow invocation, GitHub upload, signed remote writes or private/protected/fork qualification. See the handoff ledger for results.
+
+## Bootstrap status
+
+Repository created by founder. Initial private caller run 48951193591 passed all three required jobs and verified artifact checksums, source integrity and signed GFM commit. See [handoff](../engineering-handoff.md) for actual evidence and A22 test status.
