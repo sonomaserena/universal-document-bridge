@@ -173,6 +173,9 @@ def run_writer(ast, directory, target):
             if process.returncode != 0:
                 err.seek(0)
                 diagnostic = err.read(MIB).decode("utf-8", errors="replace").lower()
+                # A wrong-architecture image cannot start; report a toolchain fault, not material loss.
+                require("exec format error" not in diagnostic, "TOOLCHAIN_UNAVAILABLE",
+                        "Check publishing image platform matches the host", "", 6)
                 reasons = (
                     (("fontspec error", "font cannot be found", "font not found"), "Check pinned image font availability"),
                     (("xelatex not found",), "Check XeLaTeX installation in pinned image"),
