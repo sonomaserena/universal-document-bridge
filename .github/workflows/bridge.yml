@@ -46,7 +46,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
       - id: bridge
-        uses: sonomaserena/universal-document-bridge@67673c8d1f3989dacd0eade9b96ffc9a00e2d83e
+        uses: sonomaserena/universal-document-bridge@32d13a910c55c00fca81f82e8fe9d089296e1d9f
         with:
           phase: build
           mode: ${{ inputs.mode }}
@@ -93,7 +93,7 @@ jobs:
           skip-decompress: true
           digest-mismatch: error
       - id: bridge
-        uses: sonomaserena/universal-document-bridge@67673c8d1f3989dacd0eade9b96ffc9a00e2d83e
+        uses: sonomaserena/universal-document-bridge@32d13a910c55c00fca81f82e8fe9d089296e1d9f
         with:
           phase: apply
           mode: sync
