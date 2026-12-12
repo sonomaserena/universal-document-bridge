@@ -12,6 +12,8 @@ Use the [requirement ledger](traceability.md) for UDB IDs and [§21](specificati
 - `PYTHONPATH=src python3 tests/benchmark.py` measured one document (337 input bytes, 1,904 bundle bytes, 3.86 s) and ten documents (45,337 input bytes, 69,463 bundle bytes, 37.31 s). These measure warm local core processing, excluding package acquisition, GitHub scheduling and upload. The image list reported 248 MB disk usage.
 - Hosted central regression at d1eaefca3a9cd82ce9c122f12653323850dff984 is tracked in the [implementation report](implementation-report.md). No separate caller execution is implied.
 
+The updated [public pilot record](pilot.md) supplements the earlier synthetic tests. The [central CI run](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48937199316) at 0284d7e passed all 17 tests in 13.037 seconds. The additional test verifies both caller policies and their exact configuration pins.
+
 ## Cases
 
 | Case | Fixture and observed result | Status |
@@ -30,11 +32,11 @@ Use the [requirement ledger](traceability.md) for UDB IDs and [§21](specificati
 | A12 | Missed deletion, disabled GFM and CSL JSON edit detected. Unrelated target skipped. Publishing templates deferred. | passed for core |
 | A13 | Invalid version, overlap, case collision and traversal rejected. | passed |
 | A14 | Same HEAD after repeat, zero conversions. Version change replanned both sources. | passed locally |
-| A15 | Simulated action and disposable caller produced managed-only changes. Automatic live push and loop check outstanding. | blocked live |
+| A15 | Public source push created only managed files on a signed PR branch. No bot push loop. Direct mode excluded by owner. | branch passed, PR blocked |
 | A16 | Event guard rejected fork, wrong dispatch and PR writes. Read-only template checked. | passed locally, live not run |
-| A17 | Stale head, failed conversion, extra payload, restoration and safe fresh run checked. API race simulated. | passed locally, live not run |
-| A18 | Simulated proposal, duplicate detection and denial. Protected branch and approvals outstanding. | blocked live |
-| A19 | Public distribution blobs verified and caller pins inspected. Cross-repo invocation, private and invalid visibility trials outstanding. | blocked live |
+| A17 | Stale head, failed conversion, extra payload, restoration and safe fresh run checked. API race simulated. Mismatched live main check rejected. | passed locally, live not run |
+| A18 | Live Actions PR request denied with ACCESS_DENIED. Protected-branch overlay untested. | safe denial verified, opening blocked |
+| A19 | Public caller resolved pinned W and E on GitHub. Private and invalid visibility trials outstanding. | public resolution passed |
 | A20 | Traversal, symlink, script, external image, duplicate and extra payload, wrong digest and other run name rejected. Container lacked network interface eth, host secret, inherited canary and Docker socket. | passed locally |
 | A21 | Oversized input blocked. Expired deadline exercised termination. Canary unchanged. | passed locally |
 | A22 | Partial publishing recovery depends on optional publishing. | not run |

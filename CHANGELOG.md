@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.0-rc.2 · scoped PR pilot
+
+- Workflow `642005734e703f1e908ff1a64c900cd8b6069b59`, action `740c53616ded2d488e9bd2d2da1ec203c14c9770`. Earlier candidate pins remain immutable.
+- Writing requires the reviewed config_sha256 input in both jobs. Update that input whenever the config bytes change. Schema and profile versions stay at 1.
+- Use the existing documentation label. See the [PR example](examples/pull-request/udb.yml) and [public pilot](docs/pilot.md).
+
 ## 0.1.0-rc.1 · pilot candidate
 
 First implementation of strict v1 configuration, GFM profile 1, isolated Pandoc conversion, Git-based ownership, lifecycle planning, staged bundles and separate GitHub build and sync paths. New installations only. No earlier schema to migrate. Review [current limits](docs/compatibility.md) before use.
