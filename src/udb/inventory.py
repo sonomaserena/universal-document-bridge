@@ -38,7 +38,7 @@ def matches(path, pattern):
 
 
 class Snapshot:
-    def __init__(self, repo, name=".udb.yml"):
+    def __init__(self, repo, name=".udb.yml", publishing=False):
         self.repo = Path(repo).resolve()
         self.name = name if name == ".udb.yml" else safe(name)
         require(
@@ -62,8 +62,8 @@ class Snapshot:
         self.output = self.cfg["outputs"]["gfm"]
         self.mapping = {}
         self.resources = {}
-        if self.output["enabled"]:
-            self.discover()
+        if self.output["enabled"] or publishing:
+            self.discover(check_gfm=self.output["enabled"])
 
     def read(self, path, limit=10 * MIB):
         require(path in self.tree, "LINK_UNRESOLVED", "Commit missing file", path, 4)
@@ -90,7 +90,7 @@ class Snapshot:
             self.cache[path] = git(self.repo, "cat-file", "blob", oid)
         return self.cache[path]
 
-    def discover(self):
+    def discover(self, check_gfm=True):
         destinations = set()
         for rule in self.cfg["sources"]:
             root = rule["root"]
@@ -123,8 +123,9 @@ class Snapshot:
                 self.mapping[path] = dest
                 self.resources[path] = [root, *rule["resources"]]
                 self.read(path)
-        for dest in self.mapping.values():
-            self.check_destination(dest, destinations)
+        if check_gfm:
+            for dest in self.mapping.values():
+                self.check_destination(dest, destinations)
 
     def check_destination(self, dest, destinations=()):
         safe(dest)

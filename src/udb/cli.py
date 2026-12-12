@@ -28,11 +28,12 @@ def staging(snap, name):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "command", choices=["validate-config", "build", "doctor", "check", "plan", "verify", "reconcile"]
+        "command", choices=["validate-config", "build", "doctor", "check", "plan", "verify", "reconcile", "publish"]
     )
     parser.add_argument("--repo", required=True)
     parser.add_argument("--config", default=".udb.yml")
     parser.add_argument("--out")
+    parser.add_argument("--target", action="append", choices=["docx", "html", "epub", "pdf"])
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--trusted-manifest")
@@ -43,7 +44,14 @@ def main():
     args = parser.parse_args()
     snap = None
     try:
-        snap = Snapshot(args.repo, args.config)
+        snap = Snapshot(args.repo, args.config, publishing=args.command == "publish")
+        if args.command == "publish":
+            from .publishing import publish_all
+            require(args.out, "CONFIG_INVALID", "Specify --out", "", 2)
+            folder = staging(snap, args.out)
+            result = publish_all(snap, folder, args.target)
+            print(encode(result).decode(), end="")
+            return 4 if result["status"] == "partial" else 0
         result = report(snap)
         if args.command == "doctor":
             pandoc(b"# Probe", "markdown", "json", time.monotonic() + 60)

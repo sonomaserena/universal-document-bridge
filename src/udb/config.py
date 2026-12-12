@@ -54,7 +54,8 @@ def load(raw, name=".udb.yml"):
         enabled = options.setdefault("enabled", target == "gfm")
         options.setdefault("storage", "commit" if target == "gfm" else "artifact")
         require(
-            not enabled or target == "gfm", "CONFIG_INVALID", "Publishing adapter unavailable", name, 2
+            not enabled or target == "gfm" or options["storage"] == "artifact",
+            "CONFIG_INVALID", "Optional publishing is artifact-only pending validation", name, 2
         )
         require(
             "destination" in options,
