@@ -5,6 +5,9 @@ on:
       config_path:
         type: string
         default: .udb.yml
+      config_sha256:
+        type: string
+        default: ''
       mode:
         type: string
         default: check
@@ -38,10 +41,11 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
       - id: bridge
-        uses: sonomaserena/universal-document-bridge@3191b5ad305547e9d2e63a46581cfdfc15e155ea
+        uses: sonomaserena/universal-document-bridge@740c53616ded2d488e9bd2d2da1ec203c14c9770
         with:
           phase: build
           mode: ${{ inputs.mode }}
+          config_sha256: ${{ inputs.config_sha256 }}
           config_path: ${{ inputs.config_path }}
           sync_strategy: ${{ inputs.sync_strategy }}
       - id: transfer
@@ -84,10 +88,11 @@ jobs:
           skip-decompress: true
           digest-mismatch: error
       - id: bridge
-        uses: sonomaserena/universal-document-bridge@3191b5ad305547e9d2e63a46581cfdfc15e155ea
+        uses: sonomaserena/universal-document-bridge@740c53616ded2d488e9bd2d2da1ec203c14c9770
         with:
           phase: apply
           mode: sync
           sync_strategy: ${{ inputs.sync_strategy }}
+          config_sha256: ${{ inputs.config_sha256 }}
           config_path: ${{ inputs.config_path }}
           digest: ${{ needs.build.outputs.digest }}
