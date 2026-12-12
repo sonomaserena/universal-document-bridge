@@ -1,0 +1,229 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "dialect": {
+            "const": "pandoc-markdown"
+          },
+          "include": {
+            "type": "array",
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "minItems": 1
+          },
+          "exclude": {
+            "type": "array",
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          "resources": {
+            "type": "array",
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        },
+        "required": [
+          "root",
+          "dialect"
+        ]
+      },
+      "minItems": 1
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gfm": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "destination": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "storage": {
+              "enum": [
+                "artifact",
+                "commit"
+              ]
+            }
+          },
+          "required": []
+        },
+        "docx": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "destination": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "storage": {
+              "enum": [
+                "artifact",
+                "commit"
+              ]
+            }
+          },
+          "required": []
+        },
+        "epub": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "destination": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "storage": {
+              "enum": [
+                "artifact",
+                "commit"
+              ]
+            }
+          },
+          "required": []
+        },
+        "pdf": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "destination": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "storage": {
+              "enum": [
+                "artifact",
+                "commit"
+              ]
+            }
+          },
+          "required": []
+        },
+        "html": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "destination": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "storage": {
+              "enum": [
+                "artifact",
+                "commit"
+              ]
+            }
+          },
+          "required": []
+        }
+      },
+      "required": [
+        "gfm"
+      ]
+    },
+    "policies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "synchronization": {
+          "enum": [
+            "direct",
+            "pull_request",
+            "artifact_only"
+          ]
+        },
+        "on_loss": {
+          "enum": [
+            "fail_material",
+            "fail_all"
+          ]
+        },
+        "deletion": {
+          "enum": [
+            "retain",
+            "prune_verified"
+          ]
+        },
+        "manual_edits": {
+          "const": "block"
+        },
+        "missing_links": {
+          "enum": [
+            "fail",
+            "warn_external_only"
+          ]
+        },
+        "remote_resources": {
+          "const": "deny_fetch"
+        },
+        "artifact_retention_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "synchronization"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "sources",
+    "outputs",
+    "policies"
+  ]
+}
