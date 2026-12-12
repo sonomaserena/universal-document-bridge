@@ -1,0 +1,8 @@
+{
+  "version": "2.39-0ubuntu8.13",
+  "advisory": "CVE-2026-136270",
+  "packages": {
+    "libc6_2.39-0ubuntu8.13_amd64.deb": "e6fe66bfd5bbb40043020611458689937464965f928832128bb952deb6c4e37f",
+    "libc-bin_2.39-0ubuntu8.13_amd64.deb": "12b06e00f91375635149b5f6a20da4bb85da6f916a57128dbb429653764fb18b"
+  }
+}

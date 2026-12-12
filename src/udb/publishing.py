@@ -23,7 +23,7 @@ from xml.etree import ElementTree as ET
 from . import VERSION
 from .common import LIMIT, MIB, ROOT, Failure, digest, encode, require, safe, under
 from .convert import READER, local, nodes
-from .runtime import DOCKER, IMAGE, pandoc
+from .runtime import DOCKER, IMAGE, pandoc, prepare_image
 
 TARGETS = ("docx", "html", "epub", "pdf")
 PDF_IMAGE = (ROOT / "publishing-lock/pdf-image").read_text().strip()
@@ -72,6 +72,7 @@ def prepare(snap, source, directory, target=None):
     raw = snap.read(source)
     require(b"\0" not in raw, "LOSS_MATERIAL", "Remove binary source", source, 4)
     raw.decode()
+    prepare_image(IMAGE)
     ast = json.loads(pandoc(raw, READER, "json", time.monotonic() + 60))
     require(set(ast["meta"]) <= META, "LOSS_MATERIAL", "Review unsupported publishing metadata", source, 4)
     dependencies = {}
@@ -151,8 +152,7 @@ def run_writer(ast, directory, target):
     require(re.fullmatch(r"pandoc/(?:core|latex)@sha256:[a-f0-9]{64}", image),
             "TOOLCHAIN_UNAVAILABLE", "Review immutable image pin", "", 6)
     # Image acquisition occurs outside document execution and only for enabled targets.
-    result = subprocess.run(DOCKER + ["pull", image], capture_output=True, timeout=180)
-    require(result.returncode == 0, "TOOLCHAIN_UNAVAILABLE", "Acquire reviewed publishing image", "", 6)
+    image = prepare_image(image)
     name = "udb-publish-" + uuid.uuid4().hex
     writer = {"docx": "docx", "html": "html5", "epub": "epub3", "pdf": "pdf"}[target]
     args = DOCKER + [

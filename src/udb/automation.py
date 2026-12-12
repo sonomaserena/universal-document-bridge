@@ -12,7 +12,7 @@ from .common import MIB, Failure, digest, encode, require
 from .inventory import Snapshot
 from .plan import Plan
 from .report import report
-from .runtime import DOCKER, IMAGE
+from .runtime import IMAGE, prepare_image
 from .sync import guard, publish, trusted_manifest
 
 
@@ -91,7 +91,7 @@ def run():
         2,
     )
     if any(op["action"] in ("create", "replace", "artifact") for op in plan.ops):
-        subprocess.run(DOCKER + ["pull", IMAGE], check=True, capture_output=True, timeout=100)
+        prepare_image(IMAGE)
     bundle = build(plan)
     raw = encode(bundle)
     summary = bundle["report"]
