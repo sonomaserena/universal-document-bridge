@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased publishing and M5 qualification candidate
+
+- Engine E 679e31d32caf83bf9d58ce0d799d0eee2b2e94aa; workflow W 702dab463888cb36a011fdfdbf951f77af326e7a. Same internal rc.2 version string as earlier GFM-only candidate; use immutable SHAs, not the version string, to distinguish them.
+- Four opt-in artifact-only publishing adapters, immutable master fixture, conformance and native checks; private caller and controlled failure recovery verified.
+- Live candidate rollback, forward migration, disconnect/reconnect, final 27-test suite and bounded benchmark. See [M5 qualification](docs/m5-qualification.md) for scope and remaining blockers. No release tag.
+
 ## 0.1.0-rc.2 · scoped PR pilot
 
 - Workflow `642005734e703f1e908ff1a64c900cd8b6069b59`, action `740c53616ded2d488e9bd2d2da1ec203c14c9770`. Earlier candidate pins remain immutable.

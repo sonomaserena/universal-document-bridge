@@ -17,7 +17,7 @@ For a failed run preserve the source and last successful commit. The copy may be
 | ACCESS_DENIED | Check sharing, token grant, signed history and protection. Review an interrupted reserved PR branch. Never bypass rules. |
 | RESOURCE_LIMIT | Split a large batch, remove oversized inputs or request a reviewed budget change. |
 | TOOLCHAIN_UNAVAILABLE | Verify locked dependencies, CLI access, Docker socket and image. |
-| PUBLISH_PARTIAL | Reserved for future publishing. Check artifact transfer separately from Git history. |
+| PUBLISH_PARTIAL | Optional artifact failure can occur after successful GFM sync. Preserve the signed GFM commit, correct upload/conversion cause, rerun current approved head. |
 
 ## Upgrade
 
@@ -29,4 +29,6 @@ Copy this instruction into the selected caller session.
 
 ## Rollback and disconnection
 
-Disable the caller workflow through normal review. Check intervening changes. Restore the previous compatible pin and revert only the generated commit with its manifest as a unit. A manual revert can require ownership review. Reconcile current sources before resuming. Never reset or force-push. For disconnection, remove the caller workflow and retain generated files and manifest as historical copies. Reconnect only after reviewing ownership and versions. If cleanup is requested, preview exact unchanged verified paths and obtain separate deletion authority. Do not revoke shared access globally.
+Disable the caller workflow through normal review. Check intervening changes. Prefer restoring the prior compatible workflow pin and matching configuration together, allowing the trusted engine to reconcile current canonical sources and sign the refreshed manifest. This procedure was live verified between the two schema-v1 candidates. If content must be reverted, review intervening changes and revert only the managed output and manifest as a unit under explicit authority. A manually changed manifest is deliberately untrusted; do not bypass history checks. Stop for an audited ownership recovery before resuming; actual manual generated-commit revert/reconstruction is not live qualified. Never reset or force-push. For disconnection, remove the caller workflow and retain generated files and manifest as historical copies. Reconnect only after reviewing ownership and versions. If cleanup is requested, preview exact unchanged verified paths and obtain separate deletion authority. Do not revoke shared access globally.
+
+See [M5 qualification](m5-qualification.md) for observed pin rollback and migration, disconnection, stale output behavior and successful reconnection. No prior production release exists. Keep the exact config digest and all workflow pins together; optional formats must be disabled in configuration when reverting to the older GFM-only engine.

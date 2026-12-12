@@ -1,0 +1,35 @@
+# M5 qualification and release decision record
+
+Date: 2026-12-12 UTC. Governing specification §§17, 21, 22, 28. Scope: approved disposable private caller; no changes to Where Stars Hatch, no release, permissions, visibility, billing, or global access changes.
+
+## Immutable candidate and evidence
+
+- Runtime engine E: 679e31d32caf83bf9d58ce0d799d0eee2b2e94aa; reusable workflow W: 702dab463888cb36a011fdfdbf951f77af326e7a. Earlier verified GFM-only E 740c53616ded2d488e9bd2d2da1ec203c14c9770 / W 642005734e703f1e908ff1a64c900cd8b6069b59. Both use schema v1 and GFM profile 1. They share the internal version string 0.1.0-rc.2; distinguish these candidates by full SHA and toolchain digest, not by version string. No production release tag or prior released schema exists.
+- Final qualification tests at a8424d9310969a7236862fac5f2c6d322d3c11ed add tests/CI only; runtime pins unchanged. [Core regression](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48953107889) passed 27 tests in 18.083 seconds. [Publishing regression](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48953107874) passed all five expectations: complex GFM safely rejected, simple GFM passed, DOCX/HTML/EPUB/PDF candidates generated, source integrity passed. Master, positive and cover EPUBCheck each reported 0 fatals/errors/warnings/infos.
+- [Handoff ledger](engineering-handoff.md), [publishing record](publishing.md), and [public pilot](pilot.md) retain prior actual evidence, including controlled live upload failure and recovery (A22), private/public direct sync and public unprotected PR operation. Rich candidate formats remain review-required; no universal fidelity claim.
+
+## A27 live lifecycle
+
+| Test | Actual result |
+|---|---|
+| Pin rollback | Private caller config/workflow commit 0f982cf00f50643eba2c70e4853517ba45290116 selected the older GFM-only W and removed optional formats from config. [Run 48952893304](https://github.com/sonomaserena/udb-integration-test/actions/runs/48952893304) passed build/sync. Verified signed bot 5c55d3e9d0fd6d7e9139a9bf752a2060d7e150f9 changed only manifest. Both source and derivative blobs plus README unchanged. |
+| Forward migration | e347eab5c061106cdbd14eaec5c2cfb8ede8bbe9 restored exact candidate config and workflow. [Run 48953062612](https://github.com/sonomaserena/udb-integration-test/actions/runs/48953062612) passed all required jobs. Signed bot 5be75bc8aa6cf94d9819503fab8f5fe93423db6f modified only manifest, restoring original candidate manifest digest 23f4b696aee11af194de71469eb6ffbaf1974825318c21a2dee98d7c2d25024c. Artifact 16607961458 downloaded; eight output SHA-256 values matched report at source revision e347eab5. |
+| Disconnect | fe01f37bc48155f94508598afd0df82e890137fa removed only caller workflow. All other blob identities preserved. Zero push workflow runs. |
+| Edit while disconnected | 404a53ffbcd46fb0cd77c5c8aef18befd00c50b8 added synthetic marker UDB-A27-DISCONNECTED-003 to recovery.md. Zero push workflow runs observed; manifest and both derivatives unchanged; recovery derivative intentionally stale. |
+| Reconnect | 460dfbaad07e32dcaa7b6fd328a9c9280abd1311 restored exact pinned workflow. [Run 48953387780](https://github.com/sonomaserena/udb-integration-test/actions/runs/48953387780) passed build/sync/publish. Verified signed bot 7c71ea71a79669f84467e3b5e35221c02c751bfb changed only manifest and stale recovery derivative. Source recovery blob 008308fba71f58dd325eb5578facd59daf612629 preserved and matched refreshed derivative. Pilot source/output, README, configuration and workflow unchanged. Artifact 16607648309 downloaded; report source revision 460dfbaa, all eight candidate output hashes verified. |
+| Cleanup preview | Local regression preview enumerated only manifest-owned paths, checked output digest and left unrelated authored file and HEAD unchanged. Live disconnected caller retained both derivatives and manifest; no managed output deleted. Explicit cleanup approval remains mandatory. |
+| Incompatible schema/manual restore | New regression confirmed schema 999 and a manually authored manifest with otherwise matching digest are rejected. Existing signed history must not be bypassed. Pin rollback via signed reconciliation is demonstrated; an actual manual Git revert of generated content/manifest and authorized reconstruction is not a passed live case. No prior production release exists to test. |
+
+Final caller main: 7c71ea71a79669f84467e3b5e35221c02c751bfb, reconnected to the same candidate. No force push or history rewriting.
+
+## A28 performance and security
+
+Hosted warm core benchmark at a8424d9: 1 synthetic document, 337 input bytes, 1904 bundle bytes, 0.49 s; 10 documents, 45337 input bytes, 69463 bundle bytes, 5.05 s. These timings exclude provisioning, cold image acquisition, upload, scheduling and optional format generation. Prior local core benchmark remains historical. Hosted jobs are bounded and optional publishing runs only when enabled. No paid upgrade or spending configuration changed; actual account allowance, costs and quota not visible. No claim of guaranteed free execution.
+
+Reviewed current runtime/workflow boundaries: pinned images/actions/wheels, read-only conversion job, explicit config digest, no persisted checkout credentials, event/branch guards, tracked-resource isolation, restricted network/capabilities, file/stream/time limits, trusted manifest and atomic expected-head writes. Existing regression evidence includes hostile input rejection, resource limits, stale races, unsafe ownership, and fork event guard simulation. These are scoped implementation checks, not an independent security audit, complete dependency/container CVE review, or actual fork/protected branch validation.
+
+## Release disposition
+
+**Operational candidate for verified unprotected public/private direct GFM and tested private optional artifact publishing; full v1.0.0 qualification withheld.** No merge, tag, release or adoption performed. Remaining mandatory evidence: A16 real fork, A18 actual protected branch, A19 invalid visibility pairing (documented restriction, not live exercised), live manual rollback/reconstruction where required, broader semantic/accessibility qualification, dependency/container advisory and license review, account cost limitations, and explicit release authorization. Private rulesets endpoint denied access without paid plan or public visibility; no change authorized. Connector lacks fork/repository policy mutations; use separately approved environments if available. Existing user workflow and production caller unchanged. Optional binary commits remain disabled (PDF raw bytes vary); layout limitations remain disclosed.
+
+Next pass should focus on unresolved gates H-003–H-008, not re-run successful migration/regression solely because agent changes. The owner may separately consider a narrower release explicitly limited to demonstrated capabilities; never equate that with complete specification acceptance.

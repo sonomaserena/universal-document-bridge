@@ -2,7 +2,7 @@
 
 Universal Document Bridge converts explicitly selected Pandoc Markdown into GitHub-readable Markdown. A central Python engine runs pinned Pandoc in an isolated Docker container. A caller supplies a configuration and a pinned GitHub Actions workflow. The engine reads committed Git objects, verifies content and links, and stages only managed changes.
 
-**Pilot candidate.** The [live pilot](docs/pilot.md) converted one source and created a signed proposal branch. Check the [implementation report](docs/implementation-report.md) for the current live gate. Optional publishing is disabled.
+**Qualified candidate within tested scope.** Public and private direct GFM synchronization, private opt-in DOCX/HTML/EPUB/PDF artifact publishing, controlled upload recovery and candidate migration/rollback/disconnection/reconnect have live evidence. Rich outputs remain review-required. Full production release is withheld; see [M5 qualification and outstanding gates](docs/m5-qualification.md). Existing caller pins remain unchanged.
 
 ## Start here
 
@@ -17,3 +17,5 @@ Universal Document Bridge converts explicitly selected Pandoc Markdown into GitH
 ## Engineering record
 
 The [specification](docs/specification.md) governs the implementation. See [baseline and architecture decisions](docs/baseline.md), [traceability](docs/traceability.md), [test evidence](docs/test-evidence.md), [compatibility](docs/compatibility.md) and [changes](CHANGELOG.md). The repository has no project license assigned.
+
+- [Engineering handoff and escalation log](docs/engineering-handoff.md)
