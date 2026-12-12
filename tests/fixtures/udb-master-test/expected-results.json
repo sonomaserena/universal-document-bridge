@@ -1,0 +1,57 @@
+{
+  "fixture_id": "UDB-MASTER-001",
+  "version": "1.0.0",
+  "synthetic": true,
+  "source": "UDB-Master-Test.md",
+  "files": {
+    "UDB-Master-Test.md": "3626a677ae0f77806551a6d89dd7908e7eb213b4f28fa5021be5689ff79f611e",
+    "references.bib": "2ed88a6cc9e6cc310f5a738635cff7b69e71ec9d73501e5f0cc01e7e2d1bfb50",
+    "assets/bridge-diagram.png": "d0b0a0b01c3105133ac2c968bab308e8d9bf0efbe83e5130ce46f1b9607672a0"
+  },
+  "expected_source_ast": {
+    "Header": 16,
+    "Table": 2,
+    "Note": 2,
+    "Cite": 2,
+    "Math": 2,
+    "CodeBlock": 2,
+    "DefinitionList": 1,
+    "Div": 1,
+    "Span": 1,
+    "Figure": 1,
+    "Image": 1,
+    "Link": 3,
+    "LineBlock": 1,
+    "BlockQuote": 1,
+    "OrderedList": 1
+  },
+  "expected_citation_keys": [
+    "archive2024",
+    "field2025"
+  ],
+  "sentinels": [
+    "UDB-BEGIN-001.",
+    "UDB-END-999."
+  ],
+  "expected_ordered_list_start": 3,
+  "task_states": [
+    true,
+    false,
+    true
+  ],
+  "acceptance_rule": "Preserve substantive content and relationships or report a blocking material loss; no silent flattening. GFM may need a safe rejection for advanced features.",
+  "local_checks": {
+    "pandoc_version": "3.1.11.1",
+    "parse": "passed",
+    "structural_gate_equivalent": "passed",
+    "normalization_parse": "passed",
+    "exact_ast_roundtrip": "failed",
+    "roundtrip_findings": [
+      "Markdown writer changes native figure with distinct alt text and caption to raw HTML blocks.",
+      "Citation locator serialization replaces ordinary space with nonbreaking space in literal citation representation; citation data unchanged."
+    ],
+    "docx_smoke_with_citeproc": "generated, XML inspected, four pages visually reviewed",
+    "udb_runtime": "not executed",
+    "pdf_html_epub": "not executed"
+  }
+}
