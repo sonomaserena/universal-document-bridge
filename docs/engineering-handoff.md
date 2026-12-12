@@ -152,3 +152,31 @@ Owner asked to finish and release, with all needed permissions pre-authorized. P
 Owner asked for the upgrade. sonomaserena/where-stars-hatch (public, main unprotected, no rulesets) moved both bridge.yml pins from rc.2 W 642005734e703f1e908ff1a64c900cd8b6069b59 to 0.1.0 W 2ee0a9ba1f7792a44cf346b0c849933c274b14da at 092cece86119f43ff7f612e48cb50539b150c81b; config bytes and config_sha256 23169a6b… unchanged; read-only PR check job kept as in the 0.1.0 template. [Dispatched sync 48964071248](https://github.com/sonomaserena/where-stars-hatch/actions/runs/48964071248) passed; GitHub-signed bot commit b6014b7d586c4870ecc9a1b99c8c02e5e2569f65 changed only .udb/manifest.json (engine 0.1.0). Both published bridge documents byte-identical despite the rc.2→0.1.0 toolchain and profile change; sources, config and workflow unchanged. [Clean repeat 48964237847](https://github.com/sonomaserena/where-stars-hatch/actions/runs/48964237847) skipped synchronization, main unchanged. Rollback: restore W 6420057 in both jobs and dispatch.
 
 **Final alignment, 2026-12-12.** Owner-authorized: removed the pull_request trigger and read-only check job at 06c986cb008c6c9963c8af2616cd5a5268367f58, so the caller now matches 0.1.0's production scope exactly (push sync on main, manual dispatch, no PR triggers). Pin 2ee0a9b, config and config_sha256 23169a6b… unchanged; only .github/workflows/udb.yml changed. [Manual sync 48965435200](https://github.com/sonomaserena/where-stars-hatch/actions/runs/48965435200) passed build, skipped synchronization; main stayed at 06c986c, no managed commit, no document change.
+
+## Branch housekeeping — 2026-12-12 UTC (archival tags pending)
+
+Owner authorized archiving and deleting completed qualification branches, then entering maintenance mode. Preservation and dependency checks passed; **the archival tags could not be pushed from this session** (`git push origin 'refs/tags/archive/qualification/*'` refused with HTTP 403, as for v0.1.0). Not worked around. **No branch was deleted. Maintenance mode not yet declared.**
+
+| Branch | Final commit | Planned archival tag | Unique to the branch | Status |
+|---|---|---|---|---|
+| qualification/a19 | db6f5a35d1762b0d61eab699429f613982963ddd | archive/qualification/a19 | visibility.yml probe (A19 evidence runs 48956431006, 48956908596) | Complete; kept until tagged |
+| qualification/glibc-patch | bf0f637f871ff04fe814fb1e893a6ad2b209751c | archive/qualification/glibc-patch | glibc-probe.yml (probe 48959351808, APT acquisition 48959560395) | Complete; code identical on main; kept until tagged |
+| qualification/glibc-scan | 46132173f3dfbf33ca71f27086a5d164254ac5ef | archive/qualification/glibc-scan | none (workflow and script identical on main) | Complete; scan run 48960566185; kept until tagged |
+| qualification/pandoc-314 | 691a383cf5ad1d0576037c7d49db4088b82b7e90 | archive/qualification/pandoc-314 | smoke.yml (runs 48957056699, 48957225912, 48957393629) | Complete; superseded by rc.3 and 0.1.0 code on main; kept until tagged |
+
+**Checks passed.** Every implementation file on these branches is on main unchanged or later evolved there; branch-only content is three probe workflows kept as evidence. All ten immutable engine and workflow pins (rc.1 3191b5a/c11ad3c, rc.2 740c536/6420057, 679e31d/702dab4, rc.3 67673c8/ce54090, 0.1.0 32d13a9/2ee0a9b) are reachable from main. Both callers (where-stars-hatch, udb-integration-test) pin 2ee0a9b. Open H-003–H-006 need new tests, not these branches. One coupling to remove at deletion: main's glibc-scan.yml push trigger names qualification/glibc-scan; make it dispatch-only.
+
+**Kept regardless:** main, work, tag v0.1.0, all pins and history.
+
+**To finish (owner, or a host allowed to push tags):**
+
+```sh
+git clone https://github.com/sonomaserena/universal-document-bridge && cd universal-document-bridge
+git fetch origin 'refs/heads/qualification/*:refs/remotes/origin/qualification/*'
+for b in a19 glibc-patch glibc-scan pandoc-314; do
+  git tag -a "archive/qualification/$b" "origin/qualification/$b" -m "Archive of qualification/$b at its final commit."
+done
+git push origin 'refs/tags/archive/qualification/*'
+```
+
+Then verify each remote tag resolves to the final commit above, delete the four branches, make glibc-scan.yml dispatch-only, record the result here and declare maintenance mode.
