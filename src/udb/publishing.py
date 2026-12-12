@@ -308,7 +308,18 @@ def export(snap, source, target):
         directory = Path(tmp)
         directory.chmod(0o755)
         ast, dependencies = prepare(snap, source, directory, target)
+        derived_title = False
         if target == "epub":
+            if "title" not in ast["meta"]:
+                heading = next((n for n in nodes(ast["blocks"])
+                                if n["t"] == "Header" and n["c"][0] == 1), None)
+                require(heading is not None and heading["c"][2],
+                        "LOSS_MATERIAL", "EPUB requires a title or first-level heading", source, 4)
+                require(all(n["t"] in {"Str", "Space", "SoftBreak", "Emph", "Strong", "Code"}
+                            for n in nodes(heading["c"][2])), "LOSS_MATERIAL",
+                        "Supply explicit plain EPUB title metadata", source, 4)
+                ast["meta"]["title"] = {"t": "MetaInlines", "c": heading["c"][2]}
+                derived_title = True
             # Pandoc generates a random UUID otherwise. Bind edition identity to
             # source and tracked dependency bytes, not a runner path or time.
             edition = digest(encode([digest(snap.read(source)), dependencies]))
@@ -319,6 +330,7 @@ def export(snap, source, target):
     # reproducibility. The candidate is retained for review, not auto-committed.
     return data, dict(
         source=source, target=target, source_sha256=digest(snap.read(source)),
+        mappings=["EPUB title derived from first-level heading"] if derived_title else [],
         dependencies=dependencies, output_sha256=digest(data), bytes=len(data),
         status="review_required", checks=checks,
         limitations=["Native package checks are bounded; semantic/layout parity and repeatability are not certified.",

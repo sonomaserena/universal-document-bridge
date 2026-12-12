@@ -42,9 +42,11 @@ jobs:
           jar=$(find "$RUNNER_TEMP/epubcheck-tool" -name epubcheck.jar -type f -print -quit)
           test -n "$jar"
           java -jar "$jar" --version
+          status=0
           for file in master positive cover; do
-            timeout 60 java -jar "$jar" "$RUNNER_TEMP/udb-publishing/epub/$file.epub"
+            timeout 60 java -jar "$jar" "$RUNNER_TEMP/udb-publishing/epub/$file.epub" || status=1
           done
+          exit "$status"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
