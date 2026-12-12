@@ -2,7 +2,7 @@
 
 ## 0.1.0 · released 2026-12-12
 
-Owner authorized completion and release on 2026-12-12 after the patch-first gate. Qualified and integrated on main. The `v0.1.0` tag and [release page](https://github.com/sonomaserena/universal-document-bridge/releases/tag/v0.1.0) are published by the owner from the prepared [notes](release-notes-0.1.0.md); this session could not create tags or releases.
+Owner authorized completion and release on 2026-12-12 after the patch-first gate. Qualified and integrated on main. The `v0.1.0` tag and [release page](https://github.com/sonomaserena/universal-document-bridge/releases/tag/v0.1.0) were published by the owner on 2026-12-12 from the prepared [notes](release-notes-0.1.0.md), tag at `0538bf0`; this session could not create tags or releases.
 
 | Pin | Value |
 |---|---|
