@@ -1,4 +1,26 @@
-# 0.1.0-rc.3 · unreleased
+# Release record
+
+## 0.1.0 · released 2026-12-12
+
+[GitHub release v0.1.0](https://github.com/sonomaserena/universal-document-bridge/releases/tag/v0.1.0). Owner authorized completion and release on 2026-12-12 after the patch-first gate.
+
+| Pin | Value |
+|---|---|
+| Engine and action E | `32d13a910c55c00fca81f82e8fe9d089296e1d9f` |
+| Reusable workflows W | `2ee0a9ba1f7792a44cf346b0c849933c274b14da` |
+| Caller templates and release checks | `d1db165a0067c7ee7a212f64e67e8344ba890d5e` |
+| Runtime | Pandoc 3.14 Ubuntu bases unchanged by digest, patched on the runner with libc6/libc-bin 2.39-0ubuntu8.13 from [glibc-patch.json](../dependency-lock/glibc-patch.json) |
+| Interfaces | CPython 3.12.14, GitHub.com ubuntu-24.04 x86-64, GFM profile 2, config/plan/bundle/report/manifest v1 |
+
+**Evidence on these exact pins.** [Core 33/33](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48960703461). [Five targets and three clean EPUBCheck fixtures](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48960703447). [Independent scan](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48960566185): CVE-2026-136270 absent, core 0 critical, 0 high, 113 medium, 15 low; PDF 0 critical, 0 high, 133 medium, 25 low. Live public rehearsal in the disposable caller: [upgrade](https://github.com/sonomaserena/udb-integration-test/actions/runs/48960950125) produced signed manifest-only `115a1b8` (engine 0.1.0, sources and outputs unchanged); [clean repeat](https://github.com/sonomaserena/udb-integration-test/actions/runs/48961091652) skipped transfer and synchronization with main unchanged; [rollback to rc.3](https://github.com/sonomaserena/udb-integration-test/actions/runs/48961174946) produced signed manifest-only `525020f` restoring rc.3 manifest digest 1c1a2187…; [forward migration](https://github.com/sonomaserena/udb-integration-test/actions/runs/48961287636) produced signed manifest-only `3a0ff81`, byte-identical in manifest and every document to the first stable write.
+
+**Scope.** Founder-operated, public, unprotected default branches; direct GFM; trusted push and dispatch triggers only, no pull_request triggers; reviewed config SHA-256; standard hosted ubuntu-24.04 runner. **Excluded:** private-repository writes, protected branches, external forks and PR mode on these pins. Optional rich publishing is artifact-only and review-required.
+
+**Upgrade.** Set both `uses` references to W, keep `config_sha256`, run once: expect one signed manifest-only commit, then a clean repeat. **Rollback.** Restore the previous W and config together; the next run writes a signed manifest-only commit. Existing callers, including Where Stars Hatch, keep their pins until separately upgraded.
+
+**Not certified.** The scan covers OS packages only, not compiled Haskell dependencies, TeX Live, fonts, Action bundles or EPUBCheck's JARs. Medium and low OS findings remain. Runner-local patching needs the locked Ubuntu packages to stay downloadable; if they disappear, conversion fails closed. Proprietary ownership with third-party compliance; no images or binaries are redistributed.
+
+## 0.1.0-rc.3 · superseded by 0.1.0
 
 Use the reviewed source tree and immutable GitHub workflow distribution. No new binary distribution. Review [M5](m5-qualification.md#final-rc3-assessment--2026-12-12-utc), [audit](qualification-audit.md) and [changes](../CHANGELOG.md) first.
 

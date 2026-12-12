@@ -2,7 +2,7 @@
 
 Universal Document Bridge converts explicitly selected Pandoc Markdown into GitHub-readable Markdown. A central Python engine runs pinned Pandoc in an isolated Docker container. A caller supplies a configuration and a pinned GitHub Actions workflow. The engine reads committed Git objects, verifies content and links, and stages only managed changes.
 
-**[0.1.0-rc.3](docs/release-candidate.md) is held for qualification.** The new pins passed hosted regression and a public read-only migration check. Earlier pins established the following evidence. Public and private direct GFM synchronization, private opt-in DOCX/HTML/EPUB/PDF artifact publishing, controlled upload recovery and candidate migration/rollback/disconnection/reconnect have live evidence. Rich outputs remain review-required. Full production release is withheld; see [M5 qualification and outstanding gates](docs/m5-qualification.md). Existing caller pins remain unchanged.
+**[0.1.0](https://github.com/sonomaserena/universal-document-bridge/releases/tag/v0.1.0) is released** for founder-operated public repositories using direct GFM synchronization on trusted push and dispatch triggers. It carries the patched glibc runtime; an independent scan found no critical or high findings. Pin workflow `2ee0a9ba1f7792a44cf346b0c849933c274b14da`; see the [release record](docs/release-candidate.md#010--released-2026-12-12) for scope, exclusions, upgrade and rollback. Optional DOCX/HTML/EPUB/PDF publishing remains review-required. Existing callers keep their pins until separately upgraded.
 
 ## Start here
 

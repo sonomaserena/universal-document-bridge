@@ -23,6 +23,10 @@ UDB-18 | docs/onboarding.md, docs/user-guide.md, docs/operations.md | A19, A27 |
 UDB-19 | tests/benchmark.py, docs/security.md | A21, A28 | M3–M5 | measured locally and hosted | [M5 evidence](m5-qualification.md) | account quotas/cost unknown
 UDB-20 | AGENTS.md, docs/traceability.md, docs/implementation-report.md | A01, A28 | all | recorded | [M5 evidence](m5-qualification.md) | release withheld; remaining gates explicit
 
+## 0.1.0 release overlay
+
+A15 signed managed write, fresh no-op, A27 rollback and forward migration passed live on the exact stable pins (W `2ee0a9b`), public direct GFM only. Security gate: patched glibc, CVE-2026-136270 absent, 0 critical/high. [Release record](release-candidate.md#010--released-2026-12-12). Scope limits of rc.3 still apply to A16, A18 and private writes.
+
 ## rc.3 evidence overlay
 
 [Final M5 results](m5-qualification.md#final-rc3-assessment--2026-12-12-utc) and [release pins](release-candidate.md) apply to the rows above. Original acceptance criteria remain in specification §21.

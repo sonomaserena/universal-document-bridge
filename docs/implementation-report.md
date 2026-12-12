@@ -1,6 +1,6 @@
 # Verified implementation report · 2026-12-12
 
-**Current verdict.** [rc.3 evidence and release limits](#rc3-final-engineering-review) supersede historical milestones. Hold production.
+**Current verdict.** 0.1.0 is released within the scope in the [release record](release-candidate.md#010--released-2026-12-12). [rc.3 evidence](#rc3-final-engineering-review) and earlier milestones are historical.
 
 **Historical verdict.** The GFM engine and local lifecycle passed M0–M2. The M3 candidate is available on the central work branch. GitHub hosted regression passed. The initial public pilot hit an Actions PR-policy denial, then the retry succeeded and was merged. The founder-authorized direct-mode live pilot also passed, including signed managed writes to remote main and source preservation. See [current pilot evidence](pilot.md#resumption-and-standing-authorization--2026-12-12-utc). The public foundational integration is operational; full production readiness remains withheld.
 

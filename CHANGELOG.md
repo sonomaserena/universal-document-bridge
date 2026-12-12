@@ -1,5 +1,12 @@
 # Changes
 
+## 0.1.0 · 2026-12-12 · [released](https://github.com/sonomaserena/universal-document-bridge/releases/tag/v0.1.0)
+
+- Engine E `32d13a910c55c00fca81f82e8fe9d089296e1d9f`, workflow W `2ee0a9ba1f7792a44cf346b0c849933c274b14da`, caller templates `d1db165a0067c7ee7a212f64e67e8344ba890d5e`. [Release record](docs/release-candidate.md#010--released-2026-12-12).
+- Patched glibc: the corrected Ubuntu 2.39-0ubuntu8.13 libc6/libc-bin pair is fetched by locked SHA-256 and applied on the runner to the unchanged Pandoc 3.14 Ubuntu bases. Wrong checksums or missing packages fail closed; conversion never falls back to the unpatched base. No image is published.
+- Independent Trivy 0.77.0 scan of both patched images: CVE-2026-136270 absent, 0 critical and 0 high in each.
+- Stable scope: founder-operated public default branches, direct GFM, trusted push and dispatch triggers only. Rich publishing stays optional and review-required. Private writes, protected branches and external forks are excluded. Expect one manifest-only regeneration on upgrade from rc.3.
+
 ## 0.1.0-rc.3 · 2026-12-12 · unreleased
 
 - Engine E `67673c8d1f3989dacd0eade9b96ffc9a00e2d83e`, workflow W `ce5409066c06cd66bcaa88fba0e9eaa9e305f200`. [Paired template and release record](docs/release-candidate.md).
@@ -31,7 +38,7 @@ First implementation of strict v1 configuration, GFM profile 1, isolated Pandoc 
 
 No production release tag. Optional publishing and production qualification depend on the live integration gate.
 
-## Unreleased patch-first security work
+## Patch-first security work (included in 0.1.0)
 
 - Corrected glibc 2.39-0ubuntu8.13 package pair SHA-256 locked and applied locally to exact Pandoc 3.14 Ubuntu bases, with installed version checks and isolated converters. No registry distribution.
-- 33 core tests and five target expectations passed at 81e363a. Independent scanner startup blocked; release and stable exact-pin rehearsal remain pending.
+- 33 core tests and five target expectations passed at 81e363a, and again on the stable pins. The scanner startup failure was a YAML quoting error in the scan workflow; fixed and run.
