@@ -1,0 +1,32 @@
+# Operations and recovery
+
+For a failed run preserve the source and last successful commit. The copy may be stale. Read the caller summary, source SHA and diagnostic, correct the cause, then dispatch the current approved branch. Do not blindly repeat security or fidelity errors.
+
+| Code | Recovery |
+|---|---|
+| CONFIG_INVALID, SOURCE_DIALECT_UNDECLARED | Review the field against schema v1. Declare a separate Pandoc root or exclude mixed files. Dialect validation currently returns CONFIG_INVALID. |
+| PATH_UNSAFE | Inspect normalized paths, symlinks, file types, remote images and staging membership. |
+| OUTPUT_COLLISION | Pick an empty root. Never infer ownership from equal content. |
+| OUTPUT_EDITED | Compare changes with the original. Port wanted edits into the source. Review recovery of the last owned bytes before restoration. |
+| OUTPUT_MISSING | Verify the planned restoration from an eligible source. |
+| RETAINED_ORPHAN, PRUNE_VERIFIED | Review old mappings and policy. Do not delete manually authored neighbors. |
+| MANIFEST_UNTRUSTED | Inspect Git history, signing identity and recorded SHA-256. Authorize reconstruction only after a path-by-path audit. |
+| LOSS_MATERIAL, PRESENTATION | Review the profile and source structure. Ask for editorial assistance if intent is ambiguous. |
+| LINK_UNRESOLVED | Commit the missing asset, repair the link or correct a heading fragment. |
+| STALE_HEAD | Start a new dispatch for current HEAD. Concurrent updates cannot be force-pushed. |
+| ACCESS_DENIED | Check sharing, token grant, signed history and protection. Review an interrupted reserved PR branch. Never bypass rules. |
+| RESOURCE_LIMIT | Split a large batch, remove oversized inputs or request a reviewed budget change. |
+| TOOLCHAIN_UNAVAILABLE | Verify locked dependencies, CLI access, Docker socket and image. |
+| PUBLISH_PARTIAL | Reserved for future publishing. Check artifact transfer separately from Git history. |
+
+## Upgrade
+
+Use SemVer for engine releases and track schema versions independently. No preceding production schema exists. Block unknown versions. Review the changelog, advisory and license status, golden changes, deployment triggers, artifact retention and the engine-to-workflow mapping. Update both caller references together. Run check mode and inspect the proposed manifest and links. Merge through existing review. Pin updates are explicit. No central scan or automatic rollout.
+
+Copy this instruction into the selected caller session.
+
+> Inspect this repository's governance and current Bridge pin. Verify the proposed immutable workflow and engine, check schema compatibility, prepare the smallest pin update, compare a dry run and source hashes, and follow repository review rules. Report the exact evidence and any permission or migration decision. Keep the prior pin and manifest available for rollback.
+
+## Rollback and disconnection
+
+Disable the caller workflow through normal review. Check intervening changes. Restore the previous compatible pin and revert only the generated commit with its manifest as a unit. A manual revert can require ownership review. Reconcile current sources before resuming. Never reset or force-push. For disconnection, remove the caller workflow and retain generated files and manifest as historical copies. Reconnect only after reviewing ownership and versions. If cleanup is requested, preview exact unchanged verified paths and obtain separate deletion authority. Do not revoke shared access globally.

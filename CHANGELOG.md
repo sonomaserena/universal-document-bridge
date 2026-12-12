@@ -1,0 +1,13 @@
+# Changes
+
+## 0.1.0-rc.1 · pilot candidate
+
+First implementation of strict v1 configuration, GFM profile 1, isolated Pandoc conversion, Git-based ownership, lifecycle planning, staged bundles and separate GitHub build and sync paths. New installations only. No earlier schema to migrate. Review [current limits](docs/compatibility.md) before use.
+
+- Engine/action E `3191b5ad305547e9d2e63a46581cfdfc15e155ea`
+- Workflow W `c11ad3cf121d2761e11b8b9283901926441014ab`
+- Pandoc image `pandoc/core@sha256:5b8a29d9b70d5d8ca766e5d1dcfc41916b23ab79276a80527be70516110f4c1e`
+- Config, plan, bundle, manifest and report schemas v1
+- Linux CPython 3.12.14 dependencies in dependency-lock/requirements.txt
+
+No production release tag. Optional publishing and production qualification depend on the live integration gate.
