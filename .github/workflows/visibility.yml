@@ -1,0 +1,8 @@
+name: A19 public to private resolution (expect denial)
+on:
+  push:
+    branches: [qualification/a19]
+permissions: {}
+jobs:
+  inert:
+    uses: sonomaserena/udb-integration-test/.github/workflows/access-probe.yml@fd7b74803d5beb2d4a81b2d72f75d4776fa85827
