@@ -12,3 +12,7 @@
 | Licensing | Central project license undecided. No plugin code copied. Pandoc upstream GPL, Docker Hub pandoc/core. PyYAML and jsonschema families use permissive upstream licenses. Review the full image, Python metadata and advisories before release. |
 
 The hosted runner, Git, Docker and gh CLI are platform components outside the converter lock. The CLI does not self-install dependencies. There is no verified billing allowance or guaranteed free usage. Candidate execution evidence is in [the report](implementation-report.md).
+
+## Candidate private caller qualification
+
+Private unprotected direct GFM and optional artifact publishing verified; controlled upload error and no-op recovery passed. Protected branch and real fork gates remain unverified. See [handoff ledger](engineering-handoff.md).

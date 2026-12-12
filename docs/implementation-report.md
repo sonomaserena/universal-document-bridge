@@ -34,9 +34,9 @@ The remote Git API returned matching blobs for action.yml at E `740c53616ded2d48
 | Hosted central CI | Live verified |
 | Public caller PR conversion and signed branch | Live verified: initial denial, successful retry, merged PR #8 and no-op repeat. |
 | Public caller direct synchronization | Live verified: automatic run 48939407539, signed two-path commit on main, unchanged source and no bot loop. |
-| Real fork, private caller, protected branch PR and fresh direct no-op dispatch | Unverified. No full production claim. |
+| Real fork and protected branch PR | Unverified. Private direct caller and fresh no-op verified in disposable pilot; no full production claim. |
 | DOCX, HTML, EPUB, PDF | Hosted candidate generation, representative native checks and source integrity passed. EPUBCheck clean; DOCX, HTML and EPUB byte-identical repeats; PDF text/render equivalent, bytes differ. Review-required candidates. |
-| Optional publishing caller and partial recovery | Reusable read-only workflow and simulated partial recovery tests passed; live A22 and caller qualification pending. |
+| Optional publishing caller and partial recovery | Reusable read-only workflow, private live caller and controlled live upload failure/recovery passed. No actual service outage induced. |
 | Production release and migration | Pending M5 |
 
 Start with [onboarding](onboarding.md) and the [user manual](user-guide.md). For recovery, upgrade, rollback or disconnection use [operations](operations.md).
@@ -49,4 +49,9 @@ For targeted continuation, failed attempts and unresolved gates, see the [engine
 
 ## Authorized private caller checkpoint
 
-[Private caller run 48951193591](https://github.com/sonomaserena/udb-integration-test/actions/runs/48951193591) passed the pinned candidate's direct GFM sync and read-only optional publishing upload; source and unrelated files unchanged, signed two-path commit, no loop, all four artifact checksums verified. H-001 and private direct A19 pass within tested scope. A22 real upload conflict test started; live protected/fork and migration/rollback/disconnect gates remain open. See [handoff ledger](engineering-handoff.md#private-live-caller--2026-12-12-utc).
+[Private caller run 48951193591](https://github.com/sonomaserena/udb-integration-test/actions/runs/48951193591) passed the pinned candidate's direct GFM sync and read-only optional publishing upload; source and unrelated files unchanged, signed two-path commit, no loop, all four artifact checksums verified. H-001 and private direct A19 pass within tested scope. A22 controlled upload-action failure/recovery passed; live protected/fork and migration/rollback/disconnect gates remain open. See [handoff ledger](engineering-handoff.md#private-live-caller--2026-12-12-utc).
+
+
+### Controlled live A22 recovery passed — 2026-12-12 UTC
+
+[Recovery run 48952022228](https://github.com/sonomaserena/udb-integration-test/actions/runs/48952022228) completed successfully after restoring the original pinned workflow. GFM build passed, transfer and synchronize skipped, optional publishing succeeded. Remote main remains bb229b8907a5e3b3f0690c3ef1a521cf0957921c, direct child of the successful signed pre-failure GFM commit 82cb7a8. The only restoration changes are original workflow restored and test-only workflow removed. Both source and generated GFM blobs, manifest blob 4beb0ccedf5ae63c354b3f2044cc9d176f0bb358, README and configuration unchanged. Downloaded artifact 16607218912 (75,380 bytes), verified source revision bb229b8, eight review_required entries and every output SHA-256 independently. No recursive bot push runs. A22 passes for a controlled actual upload-action error induced by a single-path alteration in a disposable local copy, with the original immutable workflow restored for recovery. Real service outage/quota rejection not induced or claimed; no cost/permission/visibility changes. First duplicate-name fault attempt did not fail and remains recorded. H-001/H-002 and fresh no-op are complete within tested scope. Private direct A19 verified; actual protected branch and real fork validation, candidate migration/rollback/disconnect (A27), broader fidelity and final M5 release remain open. Rulesets endpoint explicitly required paid plan or public visibility; neither was authorized. Do not modify Where Stars Hatch or publish a release implicitly.
