@@ -1,7 +1,6 @@
 name: Patched image advisory qualification
+# Rescan the patched images on demand: Actions -> this workflow -> Run workflow.
 on:
-  push:
-    branches: [qualification/glibc-scan]
   workflow_dispatch:
 permissions:
   contents: read
