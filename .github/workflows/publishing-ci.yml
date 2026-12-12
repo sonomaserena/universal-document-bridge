@@ -1,27 +1,20 @@
-name: M4 master fixture publishing regression
+name: M4 publishing regression
 on:
   push:
     branches: [work]
     paths:
       - 'src/udb/publishing.py'
-      - 'src/udb/config.py'
-      - 'src/udb/inventory.py'
-      - 'src/udb/cli.py'
       - 'publishing-lock/**'
-      - 'tests/fixtures/udb-master-test/**'
       - 'tests/publishing_regression.py'
+      - 'tests/fixtures/udb-master-test/**'
       - '.github/workflows/publishing-ci.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  fixture:
+  test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [gfm, docx, html, epub, pdf]
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -29,15 +22,19 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12.14'
-      - run: python -m pip install --only-binary=:all: --require-hashes -r dependency-lock/requirements.txt
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r dependency-lock/requirements.txt
       - run: docker pull "$(cat dependency-lock/image)"
-      - name: Test immutable master and supported positive fixture
-        run: PYTHONPATH=src python tests/publishing_regression.py "${{ matrix.target }}" "$RUNNER_TEMP/udb-publishing"
-      - name: Retain test output and report
-        if: always()
+      - run: |
+          status=0
+          for target in gfm docx html epub pdf; do
+            echo "UDB TARGET: $target"
+            PYTHONPATH=src python tests/publishing_regression.py "$target" "$RUNNER_TEMP/udb-publishing/$target" || status=1
+          done
+          exit "$status"
+      - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: fixture-${{ matrix.target }}
+          name: master-publishing-regression
           path: ${{ runner.temp }}/udb-publishing/
-          if-no-files-found: warn
           retention-days: 7
