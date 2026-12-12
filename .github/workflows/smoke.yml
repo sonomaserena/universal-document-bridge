@@ -1,0 +1,37 @@
+name: Check 3.14 compatibility
+on:
+  push:
+    branches: [qualification/pandoc-314]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.14'
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r dependency-lock/requirements.txt
+      - run: docker pull "$(cat dependency-lock/image)"
+      - run: |
+          image=$(cat dependency-lock/image)
+          docker run --rm --network none "$image" --version
+          for f in markdown gfm; do docker run --rm --network none "$image" --list-extensions="$f" | diff -u "profiles/$f.txt" -; done
+      - if: always()
+        run: PYTHONPATH=src:tests python -m unittest test_core.Core.test_A03_A04_A05_A06_A14_golden -v
+      - if: always()
+        run: |
+          status=0
+          for f in docx html epub pdf; do PYTHONPATH=src python tests/publishing_regression.py "$f" "$RUNNER_TEMP/smoke/$f" || status=1; done
+          exit "$status"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: smoke
+          path: ${{ runner.temp }}/smoke
+          retention-days: 1
