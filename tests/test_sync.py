@@ -102,6 +102,8 @@ class Sync(Repo):
                 GITHUB_RUN_ATTEMPT="1",
             )
             with patch.dict(os.environ, environment), patch("udb.sync.api", return_value=[]):
+                self.assertFails("ACCESS_DENIED", run)
+                os.environ["UDB_CONFIG_SHA256"] = digest((self.repo / ".udb.yml").read_bytes())
                 run()
                 values = dict(
                     line.split("=", 1) for line in (folder / "output").read_text().splitlines()

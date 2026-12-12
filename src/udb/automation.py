@@ -64,6 +64,10 @@ def run():
         snap.cfg["policies"]["synchronization"],
     )
     require(snap.sha == env["GITHUB_SHA"], "STALE_HEAD", "Check event revision", "", 5)
+    expected = env.get("UDB_CONFIG_SHA256", "")
+    if expected or (mode == "sync" and strategy != "artifact_only"):
+        require(expected == digest(snap.read(snap.name)), "ACCESS_DENIED",
+                "Review the configuration and update its workflow SHA-256 pin")
     trust = trusted_manifest(snap, repo)
     plan = Plan(snap, trust, repo)
     if apply:

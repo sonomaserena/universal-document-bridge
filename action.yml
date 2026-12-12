@@ -7,6 +7,9 @@ inputs:
   config_path:
     description: Tracked configuration
     default: .udb.yml
+  config_sha256:
+    description: Reviewed configuration file SHA-256 required for repository writes
+    default: ''
   mode:
     description: check or sync
     default: check
@@ -54,6 +57,7 @@ runs:
         UDB_MODE: ${{ inputs.mode }}
         UDB_STRATEGY: ${{ inputs.sync_strategy }}
         UDB_CONFIG: ${{ inputs.config_path }}
+        UDB_CONFIG_SHA256: ${{ inputs.config_sha256 }}
         UDB_PHASE: ${{ inputs.phase }}
         UDB_DIGEST: ${{ inputs.digest }}
       run: |

@@ -21,9 +21,11 @@ def api(endpoint, body=None):
     result = subprocess.run(
         args, input=encode(body) if body is not None else b"", capture_output=True, timeout=45
     )
-    require(
-        result.returncode == 0, "ACCESS_DENIED", "Check API access, branch rules and current head", "", 6
-    )
+    if result.returncode:
+        if b"not permitted to create" in result.stderr or b"not permitted to create" in result.stdout:
+            raise Failure("ACCESS_DENIED", "GitHub Actions cannot open pull requests under caller policy")
+        operation = "commit" if endpoint == "graphql" else endpoint.split("?")[0].split("/")[3]
+        raise Failure("ACCESS_DENIED", f"Check {operation} access, branch rules and current head", "", 6)
     return json.loads(result.stdout)
 
 
@@ -143,5 +145,5 @@ def publish(repo, default, strategy, plan, changes):
                 body=f"Source {base}. Plan {plan_id}. Review required checks and superseded UDB proposals.",
             ),
         )
-        api(f"{prefix}/issues/{pr['number']}/labels", {"labels": ["udb"]})
+        api(f"{prefix}/issues/{pr['number']}/labels", {"labels": ["documentation"]})
     return "changed"
