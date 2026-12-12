@@ -29,3 +29,7 @@ Selected the matched Ubuntu pair to remove the EOL base, critical findings and h
 ## Trust boundary
 
 The reusable check blocks foreign PR heads before checkout and repeats the check in Python. Conversion receives no token. The write job depends on a trusted caller grant, default branch, event, same-run transfer ID, digest, snapshot, ownership checks and expected head. Protect caller workflow changes and all write-capable automation. A signed bot identity cannot distinguish workflows. Review errors and rerun only at the latest approved head. Untrusted forks and governed writes remain outside qualification. See [security](security.md) and [M5](m5-qualification.md).
+
+## Ownership decision follow-up
+
+The owner elected proprietary project ownership with third-party compliance on 2026-12-12. See [ownership record](ownership-and-licensing.md). Existing public repository terms still apply. Do not treat this as final third-party clearance or residual security risk acceptance. No new redistribution authorized.

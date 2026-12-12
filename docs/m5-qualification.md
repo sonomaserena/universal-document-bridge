@@ -52,3 +52,7 @@ Next pass should focus on unresolved gates H-003–H-008, not re-run successful 
 | A28 | Audit and residual risks recorded. No project license, no observed account cost or allowance. Confirm caller-specific spending and retention within existing settings. Final disposition remains conditional. |
 
 Mandatory before promotion of the narrow scope are license and rights disposition, resolution or explicit acceptance of residual security risk, verification of target policy and cost limits, and a separately authorized live write/no-op and rollback rehearsal with the exact release pins for each claimed visibility. Limit public callers to trusted workflows with untrusted PR execution excluded until A16 passes. Require separate review and approval before release and each adoption. For full qualification also require real A16/A18, relevant optional-format semantic and accessibility review and unperformed event/cancellation cases in the ledger. Binary commits, byte-stable PDF, automated PR cleanup, paid tooling and broad renderer parity are outside this candidate.
+
+## Owner authorization follow-up
+
+Proprietary ownership selected; see [ownership record](ownership-and-licensing.md). Owner approved disposable rc.3 write rehearsal and release preparation, with separate release review retained. Residual advisory and exact stable release gates remain open.

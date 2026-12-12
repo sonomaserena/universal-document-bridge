@@ -21,3 +21,7 @@ The workflow commit must follow the engine commit. Use the paired templates from
 ## Adoption after separate caller approval
 
 Follow [onboarding](onboarding.md). Review the caller's actual branch, triggers, artifact audience, cost, ownership and allowed roots. Use [direct configuration](../examples/.udb.yml) and [workflow](../examples/caller-workflow.yml). Set both uses references to the approved W, adapt the branch and paths, and bind all config_sha256 values to `sha256sum .udb.yml`. First run mode check with artifact_only and contents read. Inspect every planned path and hash. If approved, enable sync on trusted default-branch events alone with contents write only there. Require a signed atomic change, unchanged source and clean repeat. Restore saved config and W together on failure. Follow [ownership recovery](operations.md#manual-ownership-recovery) if history was altered. No production caller changes in this pass.
+
+## Owner decision
+
+[Proprietary ownership decision](ownership-and-licensing.md) recorded. No open-source grant; third-party compliance remains mandatory. Authorization covers final disposable rehearsal and preparation, not stable publication, adoption, or acceptance of residual advisory risk.
