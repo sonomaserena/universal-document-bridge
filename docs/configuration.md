@@ -9,7 +9,7 @@ Use [the minimal example](../examples/.udb.yml) and the [strict schema](../schem
 | include and exclude | POSIX globs relative to each root. Defaults **/*.md and **/*.markdown and no exclusions. Double star matches zero or more directories. Exclusions win. |
 | resources | Tracked regular files in the source subtree or additional listed repository-relative directories. No remote media. |
 | outputs.gfm | Supply destination. Enabled by default. Storage commit by default or artifact. A single root preserves relative paths and normalizes extension to .md. Multiple roots include the complete source path. |
-| outputs.docx, html, epub, pdf | Reserved. Leave absent or disabled with a destination. |
+| outputs.docx, html, epub, pdf | Opt-in on candidate engine; explicitly set enabled: true, distinct destination and storage: artifact. Do not enable on the existing M3 workflow pin. See [candidate publishing](publishing.md). |
 | policies.synchronization | Required direct, pull_request or artifact_only. Check mode ignores writes. |
 | deletion | retain by default. prune_verified requires explicit authorization. |
 | on_loss | fail_material by default. fail_all also stops on presentation warnings. |

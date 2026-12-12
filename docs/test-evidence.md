@@ -54,3 +54,7 @@ A local partial clone at 3df9cd125c771e1fa0c3615a6c7b76d6cbc0e8b6 used a synthet
 ## Resumed public pilot evidence
 
 See [dated continuation](pilot.md#resumption-and-standing-authorization--2026-12-12-utc) for the successful PR retry, no-op and direct-mode live run, verified GitHub commit metadata, scope diff, and source blob identities. Central regression remains the observed 17-test run; no redundant full suite was run for the documentation/configuration-only continuation. Fresh direct-mode dispatch, live fork, private caller and protected-branch validation remain pending.
+
+## M4 qualification continuation
+
+See [publishing evidence](publishing.md#qualification-continuation--2026-12-12-utc) for current A22–A26 status. Core run 48948728571 passed 23 tests, and M4 run 48948728605 passed five target expectations and three EPUBCheck checks. A22 simulated target recovery passed; real live upload-failure/recovery remains not run. A23–A26 have representative native, content, repeat and layout/conformance evidence with documented limitations. A27 live migration/rollback/disconnect and remaining M5 gates are not run. This does not retroactively change earlier historical results.

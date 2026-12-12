@@ -24,7 +24,7 @@ Direct automatic conversion is enabled and live-verified. Put canonical Pandoc M
 | Add a picture | Put a local PNG, JPEG or GIF in the source tree or an approved asset directory. Commit it with the document and use a relative link. |
 | Understand a warning | Open the caller run summary and review the affected path. The profile explains how titles, citations and image descriptions appear. |
 | Recover after failure | Treat the last reading copy as potentially out of date. Fix the source or ask Codex to review the diagnostic. Start a fresh run on the current default branch. |
-| Get Word, HTML, EPUB or PDF | These publishing profiles are pending. Keep them disabled until a validated version is available. |
+| Get Word, HTML, EPUB or PDF | Artifact-only publishing candidates have passed central fixture tests. Keep them disabled on the existing live integration until a separately authorized caller pilot verifies the new workflow. |
 | Update the Bridge | Ask for a reviewed pin update and comparison of generated changes. Follow the normal PR process. |
 
 ## Recovery
