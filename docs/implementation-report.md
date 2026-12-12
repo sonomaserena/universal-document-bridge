@@ -13,7 +13,7 @@
 | M2 · UDB-06, 07, 09, 15 · src/udb/plan.py, bundle.py, cli.py, schemas/, tests/test_lifecycle.py, docs/lifecycle.md | b1c0c5f, six lifecycle groups with Git, CLI and temporary staging | passed locally |
 | M3 · UDB-01, 10–15, 17–20 · action.yml, src/udb/automation.py and sync.py, integration updates to core, .github/workflows/, tests/test_sync.py, test_workflow.py, benchmark.py, examples/caller-workflow.yml | Action E, workflow W and central CI below. Live public caller PR retry merged; read-only check and no-op repeat passed. Separate direct-mode automatic signed commit passed. Additional simulations cover conflicts and policy failures. | public foundational live gate passed; other modes pending |
 | M3 documentation · README.md, CHANGELOG.md, docs/configuration.md, security.md, onboarding.md, user-guide.md, operations.md, compatibility.md, test-evidence.md, implementation-report.md and updated ledger | Manual, CLI and recovery instructions reviewed against candidate. Original pilot rendering verified by Codex; direct source/output raw content verified by continuation. | available |
-| M4 · UDB-16 | No adapter or publishing dependencies added. A22–A26 not run. | next implementation milestone |
+| M4 · UDB-16 | Artifact-only adapters and permanent master fixture implemented; hosted GFM expected rejection/positive pass, DOCX, HTML, EPUB review candidates; PDF writer blocked. See [M4 evidence](publishing.md). | partial, acceptance open |
 | M5 · UDB-12, 14–20 | No production release or prior release migration. | gated by M3 and M4 |
 
 The remote Git API returned matching blobs for action.yml at E `740c53616ded2d488e9bd2d2da1ec203c14c9770` and .github/workflows/bridge.yml at W `642005734e703f1e908ff1a64c900cd8b6069b59`. Both caller templates pin W. These are 0.1.0-rc.2 pilot references. The [latest hosted regression](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48937199316) passed 17 tests in 13.037 seconds, including the paired PR template. The central [Actions job](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48930032193/job/150489760391) at d1eaefca3a9cd82ce9c122f12653323850dff984 completed successfully. Its decoded log records **16 tests in 14.403 seconds, OK**. The job verified installation from the hash lock, image pull and regression on ubuntu-24.04. Cross-repository evidence comes from the separate [Where Stars Hatch trial](pilot.md).
@@ -35,7 +35,8 @@ The remote Git API returned matching blobs for action.yml at E `740c53616ded2d48
 | Public caller PR conversion and signed branch | Live verified: initial denial, successful retry, merged PR #8 and no-op repeat. |
 | Public caller direct synchronization | Live verified: automatic run 48939407539, signed two-path commit on main, unchanged source and no bot loop. |
 | Real fork, private caller, protected branch PR and fresh direct no-op dispatch | Unverified. No full production claim. |
-| DOCX, HTML, EPUB, PDF, partial publishing recovery | Pending M4 |
+| DOCX, HTML, EPUB | Hosted candidate generation and selected structure/content checks passed; review required. |
+| PDF and partial publishing recovery | Standalone PDF generated; isolated adapter blocked. A22 and remaining M4 acceptance pending. |
 | Production release and migration | Pending M5 |
 
 Start with [onboarding](onboarding.md) and the [user manual](user-guide.md). For recovery, upgrade, rollback or disconnection use [operations](operations.md).
