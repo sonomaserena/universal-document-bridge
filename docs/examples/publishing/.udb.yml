@@ -1,0 +1,14 @@
+schema_version: 1
+sources:
+  - root: docs/source
+    dialect: pandoc-markdown
+outputs:
+  gfm: {destination: docs/published, storage: commit}
+  docx: {enabled: true, destination: exports/docx, storage: artifact}
+  html: {enabled: true, destination: exports/html, storage: artifact}
+  epub: {enabled: true, destination: exports/epub, storage: artifact}
+  pdf: {enabled: true, destination: exports/pdf, storage: artifact}
+policies:
+  synchronization: direct
+  deletion: retain
+  artifact_retention_days: 7

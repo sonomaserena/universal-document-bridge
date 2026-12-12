@@ -1,0 +1,46 @@
+name: UDB candidate publishing caller
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/source/**'
+      - '.udb.yml'
+      - '.github/workflows/udb.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/source/**'
+      - '.udb.yml'
+      - '.github/workflows/udb.yml'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: udb-publishing-main
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@702dab463888cb36a011fdfdbf951f77af326e7a
+    with:
+      mode: check
+      sync_strategy: artifact_only
+      config_sha256: e6672d6c56b0b7e929e1a7c7bdf7c39d890461db0cb687abbc1bced9b66e4226
+  sync:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: write
+    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@702dab463888cb36a011fdfdbf951f77af326e7a
+    with:
+      mode: sync
+      sync_strategy: direct
+      config_sha256: e6672d6c56b0b7e929e1a7c7bdf7c39d890461db0cb687abbc1bced9b66e4226
+  publish:
+    needs: sync
+    if: needs.sync.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: read
+    uses: sonomaserena/universal-document-bridge/.github/workflows/publish.yml@702dab463888cb36a011fdfdbf951f77af326e7a
+    with:
+      config_sha256: e6672d6c56b0b7e929e1a7c7bdf7c39d890461db0cb687abbc1bced9b66e4226
