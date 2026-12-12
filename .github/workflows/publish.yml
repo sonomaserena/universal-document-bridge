@@ -1,0 +1,62 @@
+name: UDB optional publishing
+on:
+  workflow_call:
+    inputs:
+      config_path:
+        type: string
+        default: .udb.yml
+      config_sha256:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          path: caller
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: sonomaserena/universal-document-bridge
+          ref: 2793154c611d489eddc7c581e978ea1ce24958c2
+          path: engine
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.14'
+      - working-directory: engine
+        run: |
+          python -I -m venv "$RUNNER_TEMP/udb-publish-env"
+          "$RUNNER_TEMP/udb-publish-env/bin/python" -I -m pip install --only-binary=:all: --require-hashes -r dependency-lock/requirements.txt
+          docker pull "$(cat dependency-lock/image)"
+      - id: export
+        working-directory: engine
+        env:
+          UDB_REPO: ${{ github.workspace }}/caller
+          UDB_CONFIG: ${{ inputs.config_path }}
+          UDB_CONFIG_SHA256: ${{ inputs.config_sha256 }}
+        run: |
+          "$RUNNER_TEMP/udb-publish-env/bin/python" -I -c 'import sys; sys.path.insert(0, "src"); from udb.publishing_automation import main; sys.exit(main())'
+      - id: upload
+        if: always() && steps.export.outputs.ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: udb-publishing-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/udb-publish-artifacts/
+          if-no-files-found: error
+          retention-days: ${{ steps.export.outputs.retention }}
+      - if: always() && steps.export.outputs.ready == 'true' && steps.upload.outcome == 'failure'
+        run: |
+          echo '### UDB partial publication: optional artifact upload failed' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Any prior GFM sync remains intact. Dispatch against current main after fixing upload access or quota. No source or Git writes occur in the publishing job.' >> "$GITHUB_STEP_SUMMARY"
+          exit 1
