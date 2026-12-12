@@ -7,7 +7,7 @@
 | State and interfaces | Schema v1 only. No prior released version. Manifest trust requires independent evidence. |
 | Hosted runner | ubuntu-24.04, setup-python v6, checkout v6, upload-artifact v7, download-artifact v8 pinned by commit. Requires GitHub.com artifact support. |
 | Public and private callers | Central distribution is public. Live compatibility depends on caller policy. Private caller and protected branch unverified. Public callers cannot use a private central workflow. |
-| Synchronization | GraphQL created the signed bot commit on a live proposal branch. Actions policy blocked PR submission. No automatic merge. Squash or rebased bot history can block subsequent ownership validation. |
+| Synchronization | GraphQL created signed bot commits in both live PR and direct modes. Initial PR policy denial was followed by a successful retry and merged PR; direct-mode push passed. No automatic PR approval or merge by UDB. Squash or rebased bot history can block subsequent ownership validation. |
 | Optional formats | DOCX, HTML, EPUB and PDF await M4. |
 | Licensing | Central project license undecided. No plugin code copied. Pandoc upstream GPL, Docker Hub pandoc/core. PyYAML and jsonschema families use permissive upstream licenses. Review the full image, Python metadata and advisories before release. |
 

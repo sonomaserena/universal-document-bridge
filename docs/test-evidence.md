@@ -32,10 +32,10 @@ The updated [public pilot record](pilot.md) supplements the earlier synthetic te
 | A12 | Missed deletion, disabled GFM and CSL JSON edit detected. Unrelated target skipped. Publishing templates deferred. | passed for core |
 | A13 | Invalid version, overlap, case collision and traversal rejected. | passed |
 | A14 | Same HEAD after repeat, zero conversions. Version change replanned both sources. | passed locally |
-| A15 | Public source push created only managed files on a signed PR branch. No bot push loop. Direct mode excluded by owner. | branch passed, PR blocked |
+| A15 | Initial PR branch verified; later PR retry merged with no-op repeat. Founder-authorized direct-mode push run 48939407539 created only the manifest and direct-sync.md derivative on main, signed by GitHub; source blob unchanged, no bot push run. | live public direct passed |
 | A16 | Event guard rejected fork, wrong dispatch and PR writes. Read-only template checked. | passed locally, live not run |
 | A17 | Stale head, failed conversion, extra payload, restoration and safe fresh run checked. API race simulated. Mismatched live main check rejected. | passed locally, live not run |
-| A18 | Live Actions PR request denied with ACCESS_DENIED. Protected-branch overlay untested. | safe denial verified, opening blocked |
+| A18 | Initial live Actions PR denied; retry run 48938043456 opened PR #8 and read-only check passed. Protected-branch overlay untested. | public PR passed; protected branch pending |
 | A19 | Public caller resolved pinned W and E on GitHub. Private and invalid visibility trials outstanding. | public resolution passed |
 | A20 | Traversal, symlink, script, external image, duplicate and extra payload, wrong digest and other run name rejected. Container lacked network interface eth, host secret, inherited canary and Docker socket. | passed locally |
 | A21 | Oversized input blocked. Expired deadline exercised termination. Canary unchanged. | passed locally |
@@ -50,3 +50,7 @@ The updated [public pilot record](pilot.md) supplements the earlier synthetic te
 ## Disposable caller trial
 
 A local partial clone at 3df9cd125c771e1fa0c3615a6c7b76d6cbc0e8b6 used a synthetic docs/source/start.md and the example config. Ran `GIT_NO_LAZY_FETCH=1 python3 /workspace/work/pilot_check.py` in the implementation workspace. This temporary harness used git read-tree, hash-object, update-index and write-tree --missing-ok to preserve unrelated paths. A first write-tree attempted to fetch unrelated blobs and was stopped. The successful run used the CLI plan, build, verify and check --require-clean sequence in [configuration](configuration.md). Only .udb/manifest.json and docs/published/start.md changed between local source and result. Source blob identity matched. Build took 5.58 seconds, bundle 1,808 bytes, verify 0.13 seconds, clean repeat 0.14 seconds and zero conversions. Local disposable commits 9ffbb50a07afba83953c5715abbce3c85dba5c82 and d7a329d6dffdecb1fd58edbf51f4403f13b35a20 are not remote run identifiers.
+
+## Resumed public pilot evidence
+
+See [dated continuation](pilot.md#resumption-and-standing-authorization--2026-12-12-utc) for the successful PR retry, no-op and direct-mode live run, verified GitHub commit metadata, scope diff, and source blob identities. Central regression remains the observed 17-test run; no redundant full suite was run for the documentation/configuration-only continuation. Fresh direct-mode dispatch, live fork, private caller and protected-branch validation remain pending.

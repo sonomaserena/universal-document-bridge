@@ -1,6 +1,6 @@
 # Verified implementation report · 2026-12-12
 
-**Verdict.** The GFM engine and local lifecycle passed M0–M2. The M3 candidate is available on the central work branch. GitHub hosted regression passed. The public pilot converted a source and wrote a verified bot branch. GitHub denied the automated PR. See [pilot evidence](pilot.md). Foundational and full production readiness are withheld.
+**Verdict.** The GFM engine and local lifecycle passed M0–M2. The M3 candidate is available on the central work branch. GitHub hosted regression passed. The initial public pilot hit an Actions PR-policy denial, then the retry succeeded and was merged. The founder-authorized direct-mode live pilot also passed, including signed managed writes to remote main and source preservation. See [current pilot evidence](pilot.md#resumption-and-standing-authorization--2026-12-12-utc). The public foundational integration is operational; full production readiness remains withheld.
 
 ## Repository and evidence
 
@@ -11,9 +11,9 @@
 | M0 · UDB-01, 20 · AGENTS.md, .gitignore, docs/specification.md, baseline.md, traceability.md | f618b47, checkout inspection and SHA-256 comparison | passed |
 | M1 · UDB-02–05, 08, 13, 17 · udb, src/udb core, profiles/, config and report schemas, dependency-lock/, examples/.udb.yml, tests/core.md, golden.md, support.py, test_core.py, docs/profile.md | a792f52, real isolated Pandoc and parser checks, six test groups | passed locally |
 | M2 · UDB-06, 07, 09, 15 · src/udb/plan.py, bundle.py, cli.py, schemas/, tests/test_lifecycle.py, docs/lifecycle.md | b1c0c5f, six lifecycle groups with Git, CLI and temporary staging | passed locally |
-| M3 · UDB-01, 10–15, 17–20 · action.yml, src/udb/automation.py and sync.py, integration updates to core, .github/workflows/, tests/test_sync.py, test_workflow.py, benchmark.py, examples/caller-workflow.yml | Action E, workflow W and central CI below. Live public caller built a matching signed branch and hit PR policy. Additional simulations cover conflicts and policy failures. | implemented candidate, live gate blocked |
-| M3 documentation · README.md, CHANGELOG.md, docs/configuration.md, security.md, onboarding.md, user-guide.md, operations.md, compatibility.md, test-evidence.md, implementation-report.md and updated ledger | Manual, CLI and recovery instructions reviewed against candidate. Live UI steps pending. | available |
-| M4 · UDB-16 | No adapter or publishing dependencies added. A22–A26 not run. | gated by M3 |
+| M3 · UDB-01, 10–15, 17–20 · action.yml, src/udb/automation.py and sync.py, integration updates to core, .github/workflows/, tests/test_sync.py, test_workflow.py, benchmark.py, examples/caller-workflow.yml | Action E, workflow W and central CI below. Live public caller PR retry merged; read-only check and no-op repeat passed. Separate direct-mode automatic signed commit passed. Additional simulations cover conflicts and policy failures. | public foundational live gate passed; other modes pending |
+| M3 documentation · README.md, CHANGELOG.md, docs/configuration.md, security.md, onboarding.md, user-guide.md, operations.md, compatibility.md, test-evidence.md, implementation-report.md and updated ledger | Manual, CLI and recovery instructions reviewed against candidate. Original pilot rendering verified by Codex; direct source/output raw content verified by continuation. | available |
+| M4 · UDB-16 | No adapter or publishing dependencies added. A22–A26 not run. | next implementation milestone |
 | M5 · UDB-12, 14–20 | No production release or prior release migration. | gated by M3 and M4 |
 
 The remote Git API returned matching blobs for action.yml at E `740c53616ded2d488e9bd2d2da1ec203c14c9770` and .github/workflows/bridge.yml at W `642005734e703f1e908ff1a64c900cd8b6069b59`. Both caller templates pin W. These are 0.1.0-rc.2 pilot references. The [latest hosted regression](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48937199316) passed 17 tests in 13.037 seconds, including the paired PR template. The central [Actions job](https://github.com/sonomaserena/universal-document-bridge/actions/runs/48930032193/job/150489760391) at d1eaefca3a9cd82ce9c122f12653323850dff984 completed successfully. Its decoded log records **16 tests in 14.403 seconds, OK**. The job verified installation from the hash lock, image pull and regression on ubuntu-24.04. Cross-repository evidence comes from the separate [Where Stars Hatch trial](pilot.md).
@@ -24,7 +24,7 @@ The remote Git API returned matching blobs for action.yml at E `740c53616ded2d48
 - Read Git objects and exchange canonical JSON with base64 payloads instead of extracting archives. Trust the build digest separately. Use GitHub's expectedHeadOid commit mutation for atomic synchronization. A stale race stops with a diagnostic and requires a fresh dispatch. Automatic recomputation is deferred. The PR path uses a reserved branch and needs governance and bot-signature validation on a real caller. Inspect superseded or interrupted proposals manually.
 - Local trust requires an independently verified manifest hash. Online verification requires a GitHub-signed Actions identity and matching trailer. Other write workflows must be trusted. The build checks history with read access and isolates conversion. The sync job inherits a scoped caller grant. The [security guide](security.md) details the boundary and one-day intermediate retention.
 - Central and prospective caller Actions settings returned HTTP 403. Account quotas and actual charge amounts are unknown. Costs are bounded by event-driven execution, job and file limits, short retention and no optional toolchains. Cold runner throughput and larger workloads remain unmeasured.
-- The owner authorized Where Stars Hatch as a PR-only pilot. Its maintainer setup added the caller workflow, config and synthetic source. A separate maintenance commit scoped the events and recorded the new ref under caller governance. Both input and output roots are bound to a reviewed config digest. UDB never approved or merged a PR, changed a repository permission or triggered an unrelated deployment. Read the [pilot record](pilot.md) for paths, signatures, checks and unresolved policy requirements.
+- The owner initially authorized Where Stars Hatch as a PR-only pilot (historical); later explicitly authorized routine direct synchronization. See the dated resumption in pilot.md. Its maintainer setup added the caller workflow, config and synthetic source. A separate maintenance commit scoped the events and recorded the new ref under caller governance. Both input and output roots are bound to a reviewed config digest. UDB never approved or merged a PR itself. The resumed direct-mode integration did not change repository-wide permissions or trigger an unrelated deployment. Read the [pilot record](pilot.md) for paths, signatures, checks and unresolved policy requirements.
 
 ## Capability status
 
@@ -32,8 +32,9 @@ The remote Git API returned matching blobs for action.yml at E `740c53616ded2d48
 |---|---|
 | Local Pandoc to GFM profile, inventory, staged verification and dry run | Locally and centrally regression-tested within [documented limits](compatibility.md) |
 | Hosted central CI | Live verified |
-| Public caller conversion and signed branch | Live verified. Automatic PR blocked by caller policy. |
-| Real fork, direct write to default branch, private caller, protected branch PR | Unverified. No production claim. |
+| Public caller PR conversion and signed branch | Live verified: initial denial, successful retry, merged PR #8 and no-op repeat. |
+| Public caller direct synchronization | Live verified: automatic run 48939407539, signed two-path commit on main, unchanged source and no bot loop. |
+| Real fork, private caller, protected branch PR and fresh direct no-op dispatch | Unverified. No full production claim. |
 | DOCX, HTML, EPUB, PDF, partial publishing recovery | Pending M4 |
 | Production release and migration | Pending M5 |
 

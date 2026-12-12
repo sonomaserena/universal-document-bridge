@@ -11,6 +11,10 @@ Use these steps in a repository after its integration has been verified. Check t
 
 These are the expected GitHub controls for the example layout. Live UI verification is tracked separately in the report.
 
+## Where Stars Hatch: current configuration
+
+Direct automatic conversion is enabled and live-verified. Put canonical Pandoc Markdown (.md or .markdown) in [docs/source/bridge/](https://github.com/sonomaserena/where-stars-hatch/tree/main/docs/source/bridge). GitHub reading copies appear under [docs/published/bridge/](https://github.com/sonomaserena/where-stars-hatch/tree/main/docs/published/bridge). Edit only the source. No conversion request or routine PR approval is needed. The original PR-mode start.markdown is historical pilot evidence; see the current [direct-sync reading copy](https://github.com/sonomaserena/where-stars-hatch/blob/main/docs/published/bridge/direct-sync.md). Existing files outside the designated source root are not automatically adopted.
+
 ## Everyday tasks
 
 | I want to… | What to do |
