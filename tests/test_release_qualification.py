@@ -66,10 +66,10 @@ class ReleaseExample(unittest.TestCase):
         self.assertEqual(jobs["check"]["permissions"], {"contents": "read"})
         self.assertEqual(jobs["sync"]["permissions"], {"contents": "write"})
 
-    def test_rc3_workflow_distribution(self):
+    def test_stable_workflow_distribution(self):
         # Verify every example resolves the same W, and both reusable workflows use E.
-        workflow = "ce5409066c06cd66bcaa88fba0e9eaa9e305f200"
-        engine = "67673c8d1f3989dacd0eade9b96ffc9a00e2d83e"
+        workflow = "2ee0a9ba1f7792a44cf346b0c849933c274b14da"
+        engine = "32d13a910c55c00fca81f82e8fe9d089296e1d9f"
         for path in ("examples/caller-workflow.yml", "examples/pull-request/udb.yml",
                      "docs/examples/publishing/udb.yml"):
             for job in yaml.safe_load((ROOT / path).read_text())["jobs"].values():

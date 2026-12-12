@@ -11,7 +11,7 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       contents: read
-    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@ce5409066c06cd66bcaa88fba0e9eaa9e305f200
+    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@2ee0a9ba1f7792a44cf346b0c849933c274b14da
     with:
       config_sha256: 8534b8097a1c21f3f136d1006456e45fd7995e6fe1640b4d4168c0589b6c214e
       mode: check
@@ -25,7 +25,7 @@ jobs:
     concurrency:
       group: udb-main
       cancel-in-progress: false
-    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@ce5409066c06cd66bcaa88fba0e9eaa9e305f200
+    uses: sonomaserena/universal-document-bridge/.github/workflows/bridge.yml@2ee0a9ba1f7792a44cf346b0c849933c274b14da
     with:
       config_sha256: 8534b8097a1c21f3f136d1006456e45fd7995e6fe1640b4d4168c0589b6c214e
       mode: sync
