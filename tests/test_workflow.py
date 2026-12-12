@@ -1,3 +1,4 @@
+import hashlib
 import re
 import unittest
 
@@ -32,3 +33,16 @@ class Workflow(unittest.TestCase):
             self.assertFalse(job["steps"][0]["with"]["persist-credentials"])
         self.assertTrue(gated["steps"][1]["with"]["skip-decompress"])
         self.assertIn("needs.build.outputs.report_artifact", gated["steps"][1]["with"]["artifact-ids"])
+
+    def test_A18_reviewed_pr_template(self):
+        for name in ("caller-workflow.yml", "pull-request/udb.yml"):
+            path = ROOT / "examples" / name
+            config = (path.parent / ".udb.yml").read_bytes()
+            jobs = yaml.safe_load(path.read_text())["jobs"]
+            for job in jobs.values():
+                self.assertEqual(job["with"]["config_sha256"], hashlib.sha256(config).hexdigest())
+            self.assertEqual(jobs["check"]["permissions"], {"contents": "read"})
+            strategy = yaml.safe_load(config)["policies"]["synchronization"]
+            self.assertEqual(jobs["sync"]["with"]["sync_strategy"], strategy)
+            if strategy == "pull_request":
+                self.assertEqual(jobs["sync"]["permissions"], {"contents": "write", "pull-requests": "write"})

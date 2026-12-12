@@ -1,6 +1,6 @@
 # Configuration v1 and maintainer CLI
 
-Use [the minimal example](../examples/.udb.yml) and the [strict schema](../schemas/config-v1.schema.json). Commit the config first. YAML max 64 KiB, no tags, anchors, duplicates, implicit dates or custom keys. Use true and false. The CLI reads HEAD, never infers the dialect, and ignores uncommitted edits.
+Use [the minimal example](../examples/.udb.yml) and the [strict schema](../schemas/config-v1.schema.json). For automated sync, pin the SHA-256 of the exact config bytes in both calls to the reusable workflow. Commit reviewed config and pin changes together. YAML max 64 KiB, no tags, anchors, duplicates, implicit dates or custom keys. Use true and false. The CLI reads HEAD, never infers the dialect, and ignores uncommitted edits.
 
 | Key | Meaning |
 |---|---|

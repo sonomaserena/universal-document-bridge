@@ -1,0 +1,12 @@
+schema_version: 1
+sources:
+  - root: docs/source
+    dialect: pandoc-markdown
+    exclude: ['drafts/**']
+    resources: [docs/assets]
+outputs:
+  gfm:
+    destination: docs/published
+policies:
+  synchronization: pull_request
+  deletion: retain
