@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: sonomaserena/universal-document-bridge
-          ref: 679e31d32caf83bf9d58ce0d799d0eee2b2e94aa
+          ref: 67673c8d1f3989dacd0eade9b96ffc9a00e2d83e
           path: engine
           persist-credentials: false
           fetch-depth: 1
@@ -53,6 +53,7 @@ jobs:
         with:
           name: udb-publishing-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/udb-publish-artifacts/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: ${{ steps.export.outputs.retention }}
       - if: always() && steps.export.outputs.ready == 'true' && steps.upload.outcome == 'failure'

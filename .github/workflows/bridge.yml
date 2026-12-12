@@ -36,12 +36,17 @@ jobs:
       report_artifact: ${{ steps.transfer.outputs.artifact-id }}
       digest: ${{ steps.bridge.outputs.digest }}
     steps:
+      - name: Block fork validation before checkout
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo '::error::ACCESS_DENIED Fork validation requires isolated review'
+          exit 1
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
           fetch-depth: 1
       - id: bridge
-        uses: sonomaserena/universal-document-bridge@679e31d32caf83bf9d58ce0d799d0eee2b2e94aa
+        uses: sonomaserena/universal-document-bridge@67673c8d1f3989dacd0eade9b96ffc9a00e2d83e
         with:
           phase: build
           mode: ${{ inputs.mode }}
@@ -88,7 +93,7 @@ jobs:
           skip-decompress: true
           digest-mismatch: error
       - id: bridge
-        uses: sonomaserena/universal-document-bridge@679e31d32caf83bf9d58ce0d799d0eee2b2e94aa
+        uses: sonomaserena/universal-document-bridge@67673c8d1f3989dacd0eade9b96ffc9a00e2d83e
         with:
           phase: apply
           mode: sync
