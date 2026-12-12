@@ -32,6 +32,19 @@ jobs:
             PYTHONPATH=src python tests/publishing_regression.py "$target" "$RUNNER_TEMP/udb-publishing/$target" || status=1
           done
           exit "$status"
+      - name: Validate EPUB 3 packages against pinned official EPUBCheck
+        if: always()
+        run: |
+          set -euo pipefail
+          curl --fail --location --max-time 120 --silent --show-error https://github.com/w3c/epubcheck/releases/download/v5.4.0/epubcheck-5.4.0.zip -o "$RUNNER_TEMP/epubcheck.zip"
+          echo "33350c61038e71dfb3d45a76aed04bf5481e6d5500cb780f6e98db8bbd15a28c  $RUNNER_TEMP/epubcheck.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/epubcheck.zip" -d "$RUNNER_TEMP/epubcheck-tool"
+          jar=$(find "$RUNNER_TEMP/epubcheck-tool" -name epubcheck.jar -type f -print -quit)
+          test -n "$jar"
+          java -jar "$jar" --version
+          for file in master positive cover; do
+            timeout 60 java -jar "$jar" "$RUNNER_TEMP/udb-publishing/epub/$file.epub"
+          done
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

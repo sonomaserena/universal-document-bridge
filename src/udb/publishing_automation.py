@@ -4,7 +4,6 @@ import os
 import subprocess
 from pathlib import Path
 
-from .cli import staging
 from .common import Failure, digest, encode, require
 from .inventory import Snapshot
 from .publishing import TARGETS, publish_all
@@ -16,6 +15,16 @@ def authorize(event_name, ref, default, actual, expected, config_bytes, config_p
     require(actual == expected, "STALE_HEAD", "Checkout must match event revision", "", 5)
     require(config_pin and digest(config_bytes) == config_pin,
             "ACCESS_DENIED", "Review and pin exact publishing configuration")
+
+
+def workflow_staging(snap, runner_temp):
+    # RUNNER_TEMP is a trusted runner-provided path, often outside system /tmp.
+    root = Path(runner_temp).resolve(strict=True)
+    folder = root / "udb-publish-artifacts"
+    require(root.is_dir() and not root.is_relative_to(snap.repo)
+            and not folder.is_relative_to(snap.repo) and not folder.exists()
+            and not folder.is_symlink(), "PATH_UNSAFE", "Use a fresh runner-owned staging directory")
+    return folder
 
 
 def run(env):
@@ -30,7 +39,7 @@ def run(env):
               env["GITHUB_SHA"], snap.read(snap.name), env["UDB_CONFIG_SHA256"])
     enabled = [t for t in TARGETS if snap.cfg["outputs"].get(t, {}).get("enabled")]
     require(enabled, "CONFIG_INVALID", "Enable at least one optional artifact target", "", 2)
-    folder = staging(snap, str(Path(env["RUNNER_TEMP"]) / "udb-publish-artifacts"))
+    folder = workflow_staging(snap, env["RUNNER_TEMP"])
     # This job neither needs nor passes credentials to the document toolchain.
     for key in ("GH_TOKEN", "GITHUB_TOKEN"):
         os.environ.pop(key, None)

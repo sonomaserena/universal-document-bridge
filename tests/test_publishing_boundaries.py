@@ -10,7 +10,7 @@ from support import Repo
 from udb.common import Failure, digest
 from udb.inventory import Snapshot
 from udb.publishing import prepare, publish_all, xml
-from udb.publishing_automation import authorize
+from udb.publishing_automation import authorize, workflow_staging
 
 
 class PublishingBoundaries(Repo):
@@ -76,6 +76,17 @@ class PublishingBoundaries(Repo):
                 authorize(event, ref, "main", actual, "same", data, pin)
             self.assertEqual(error.exception.code, code)
         authorize("workflow_dispatch", "refs/heads/main", "main", "same", "same", data, digest(data))
+
+    def test_workflow_staging_outside_checkout(self):
+        snap = Snapshot(self.repo, publishing=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = workflow_staging(snap, tmp)
+            self.assertEqual(folder.name, "udb-publish-artifacts")
+            folder.mkdir()
+            with self.assertRaises(Failure):
+                workflow_staging(snap, tmp)
+        with self.assertRaises(Failure):
+            workflow_staging(snap, str(self.repo))
 
     def test_A25_xml_doctype_boundary(self):
         self.assertEqual(xml(b"<!DOCTYPE html><html/>").tag, "html")

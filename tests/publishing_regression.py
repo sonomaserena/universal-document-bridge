@@ -116,6 +116,15 @@ def main():
                 data, positive = export(snap, "source/positive.md", target)
                 (output / ("positive." + target)).write_bytes(data)
                 result["positive"] = positive["status"]
+            if target == "epub":
+                # Independent cover fixture, leaving the immutable master untouched.
+                (repo / "source/cover.md").write_text("---\ntitle: Cover fixture\ncover-image: assets/bridge-diagram.png\nlang: en-US\n---\n# Cover example\n\nUDB-COVER-001.\n")
+                git(repo, "add", "source/cover.md")
+                git(repo, "commit", "-qm", "Independent cover fixture")
+                snap = Snapshot(repo, publishing=True)
+                covered, cover_report = export(snap, "source/cover.md", "epub")
+                (output / "cover.epub").write_bytes(covered)
+                result["cover"] = cover_report["status"]
             snap.verify_sources()
             assert not git(repo, "status", "--porcelain")
             result["source_integrity"] = "passed"

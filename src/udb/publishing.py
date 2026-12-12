@@ -25,7 +25,7 @@ from .runtime import DOCKER, IMAGE, pandoc
 
 TARGETS = ("docx", "html", "epub", "pdf")
 PDF_IMAGE = (ROOT / "publishing-lock/pdf-image").read_text().strip()
-META = {"title", "subtitle", "author", "date", "lang", "bibliography"}
+META = {"title", "subtitle", "author", "date", "lang", "bibliography", "cover-image"}
 MATH_COMMANDS = {
     "frac", "sum", "bar", "sqrt", "alpha", "beta", "gamma", "Delta", "pi",
     "Omega", "times", "cdot", "pm", "le", "ge", "neq", "infty",
@@ -57,7 +57,7 @@ def check_attributes(value, source):
             check_attributes(child, source)
 
 
-def prepare(snap, source, directory):
+def prepare(snap, source, directory, target=None):
     raw = snap.read(source)
     require(b"\0" not in raw, "LOSS_MATERIAL", "Remove binary source", source, 4)
     raw.decode()
@@ -90,8 +90,17 @@ def prepare(snap, source, directory):
         require(bib["t"] == "MetaInlines" and len(bib["c"]) == 1 and bib["c"][0]["t"] == "Str",
                 "LOSS_MATERIAL", "Declare one local BibTeX or CSL JSON bibliography", source, 4)
         bib["c"][0]["c"] = resource(bib["c"][0]["c"], {".bib", ".json"})
+    if "cover-image" in ast["meta"]:
+        cover = ast["meta"]["cover-image"]
+        require(cover["t"] == "MetaInlines" and len(cover["c"]) == 1 and cover["c"][0]["t"] == "Str",
+                "LOSS_MATERIAL", "Declare one local EPUB cover image", source, 4)
+        if target == "epub":
+            cover["c"][0]["c"] = resource(cover["c"][0]["c"], IMAGE_SIGNATURES)
+        else:
+            # This metadata field is EPUB-specific; it is not a body figure.
+            del ast["meta"]["cover-image"]
     for k, v in ast["meta"].items():
-        if k != "bibliography":
+        if k not in {"bibliography", "cover-image"}:
             require(v["t"] in {"MetaInlines", "MetaString", "MetaList"}
                     and all(n["t"] in {"MetaInlines", "MetaString", "MetaList", "Str", "Space", "SoftBreak"}
                             for n in nodes(v)), "LOSS_MATERIAL", "Use plain publishing metadata", source, 4)
@@ -263,6 +272,9 @@ def inspect_output(data, target, ast, dependencies):
                 require(any("nav" in e.attrib.get("properties", "").split() for e in opf.iter())
                         and any(local_tag(e.tag) == "itemref" for e in opf.iter()),
                         "LOSS_MATERIAL", "Review EPUB navigation and spine", "", 4)
+                if "cover-image" in ast["meta"]:
+                    require(any("cover-image" in e.attrib.get("properties", "").split() for e in opf.iter()),
+                            "LOSS_MATERIAL", "Review missing EPUB cover relationship", "", 4)
                 docs = [xml(package.read(n)) for n in names if n.endswith(".xhtml")]
                 tags = collections.Counter(local_tag(e.tag) for doc in docs for e in doc.iter())
                 require(tags["table"] >= counts["Table"] and tags["math"] >= counts["Math"]
@@ -295,7 +307,12 @@ def export(snap, source, target):
     with tempfile.TemporaryDirectory(prefix="udb-publish-") as tmp:
         directory = Path(tmp)
         directory.chmod(0o755)
-        ast, dependencies = prepare(snap, source, directory)
+        ast, dependencies = prepare(snap, source, directory, target)
+        if target == "epub":
+            # Pandoc generates a random UUID otherwise. Bind edition identity to
+            # source and tracked dependency bytes, not a runner path or time.
+            edition = digest(encode([digest(snap.read(source)), dependencies]))
+            ast["meta"]["identifier"] = {"t": "MetaString", "c": "urn:uuid:" + str(uuid.uuid5(uuid.NAMESPACE_URL, "udb:" + edition))}
         data = run_writer(ast, directory, target)
         checks = inspect_output(data, target, ast, dependencies)
     # A native package check alone does not certify source parity, layout, or
