@@ -27,8 +27,10 @@ def require(condition, *error):
 
 
 def encode(value):
-    return (json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False,
-                       separators=(",", ":")) + "\n").encode()
+    return (
+        json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+        + "\n"
+    ).encode()
 
 
 def digest(data):
@@ -44,17 +46,27 @@ def validate(name, value, code="CONFIG_INVALID", exit_code=2):
 
 
 def safe(path, pattern=False):
-    require(isinstance(path, str) and 0 < len(path) <= 1024 and
-            unicodedata.normalize("NFC", path) == path and path.isprintable(),
-            "PATH_UNSAFE", "Use printable NFC paths")
+    require(
+        isinstance(path, str)
+        and 0 < len(path) <= 1024
+        and unicodedata.normalize("NFC", path) == path
+        and path.isprintable(),
+        "PATH_UNSAFE",
+        "Use printable NFC paths",
+    )
     for part in path.split("/"):
         forbidden = '\\:%"<>|$' + ("" if pattern else "*?[]")
-        require(part and not part.endswith((".", " ")) and not part.startswith((" ", "-"))
-                and not set(part).intersection(forbidden)
-                and part.casefold() not in {".git", ".github", ".udb", ".gitmodules",
-                                            ".gitattributes", "agents.md", ".udb.yml"}
-                and not re.match(r"(?i)^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", part),
-                "PATH_UNSAFE", "Review path components and reserved names")
+        require(
+            part
+            and not part.endswith((".", " "))
+            and not part.startswith((" ", "-"))
+            and not set(part).intersection(forbidden)
+            and part.casefold()
+            not in {".git", ".github", ".udb", ".gitmodules", ".gitattributes", "agents.md", ".udb.yml"}
+            and not re.match(r"(?i)^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", part),
+            "PATH_UNSAFE",
+            "Review path components and reserved names",
+        )
     return path
 
 

@@ -6,7 +6,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from support import Repo
-from udb.bundle import build, load_bundle, verify
+
+from udb.bundle import build, verify
 from udb.common import MANIFEST, digest, encode
 from udb.plan import Plan
 
@@ -91,7 +92,7 @@ class Lifecycle(Repo):
             self.assertTrue(all(op["action"] == "replace" for op in self.plan().ops))
         self.put(".udb.yml", self.config.replace("gfm:", "gfm:\n    enabled: false"))
         self.commit()
-        self.assertEqual([op["diagnostic"] for op in self.plan().ops], ["RETAINED_ORPHAN"]*2)
+        self.assertEqual([op["diagnostic"] for op in self.plan().ops], ["RETAINED_ORPHAN"] * 2)
 
     def test_A17_A20_stale_interrupted(self):
         plan = self.plan()
@@ -119,6 +120,7 @@ class Lifecycle(Repo):
             process = subprocess.run(["./udb", action, "--repo", self.repo, *args], capture_output=True)
             self.assertEqual(process.returncode, expected, process.stderr or process.stdout)
             return json.loads(process.stdout)
+
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "bundle"
             plan = Path(tmp) / "plan"

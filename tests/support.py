@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from udb.common import ROOT, Failure, digest
+from udb.common import ROOT, Failure
 from udb.inventory import Snapshot
 
 
@@ -21,8 +21,18 @@ class Repo(unittest.TestCase):
         self.commit()
 
     def git(self, *args):
-        return subprocess.check_output(["git", "-C", self.repo, "-c", "user.name=Fixture",
-                                        "-c", "user.email=test@example.invalid", *args])
+        return subprocess.check_output(
+            [
+                "git",
+                "-C",
+                self.repo,
+                "-c",
+                "user.name=Fixture",
+                "-c",
+                "user.email=test@example.invalid",
+                *args,
+            ]
+        )
 
     def put(self, path, content):
         file = self.repo / path

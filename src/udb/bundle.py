@@ -2,10 +2,9 @@ import base64
 import json
 import os
 import tempfile
-from pathlib import Path
 
 from . import PROFILE
-from .common import MANIFEST, LIMIT, MIB, Failure, digest, encode, require, validate
+from .common import LIMIT, MANIFEST, MIB, digest, encode, require, validate
 from .convert import Converter
 from .plan import fingerprint
 from .report import report
@@ -36,18 +35,35 @@ def build(plan):
             continue
         deps = sorted(converter.dependencies[source])
         warnings = sorted({w["detail"] for w in converter.warnings if w["path"] == source})
-        entries.append(dict(source=source, target="gfm", path=path,
-                            source_digest=op["source_digest"], output_digest=digest(data),
-                            dependencies=deps, dependency_digest=fingerprint(snap, deps),
-                            status="active", profile_version=PROFILE, warnings=warnings))
+        entries.append(
+            dict(
+                source=source,
+                target="gfm",
+                path=path,
+                source_digest=op["source_digest"],
+                output_digest=digest(data),
+                dependencies=deps,
+                dependency_digest=fingerprint(snap, deps),
+                status="active",
+                profile_version=PROFILE,
+                warnings=warnings,
+            )
+        )
     snap.verify_sources()
     summary = report(snap, converter)
     manifest = plan.manifest(entries)
-    changed = (manifest is not None and digest(encode(manifest)) != plan.data["expected_manifest"])
+    changed = manifest is not None and digest(encode(manifest)) != plan.data["expected_manifest"]
     for op in plan.ops:
         if op["diagnostic"]:
-            summary["diagnostics"].append(dict(path=op["path"], severity="WARNING",
-                code=op["diagnostic"], detail="Managed lifecycle change", action="Review plan"))
+            summary["diagnostics"].append(
+                dict(
+                    path=op["path"],
+                    severity="WARNING",
+                    code=op["diagnostic"],
+                    detail="Managed lifecycle change",
+                    action="Review plan",
+                )
+            )
         changed |= op["action"] in ("create", "delete")
     summary["counts"].update(converted=len(converter.converted), diagnostics=len(summary["diagnostics"]))
     summary["status"] = "changed" if changed else ("warning" if summary["diagnostics"] else "clean")
@@ -59,13 +75,18 @@ def build(plan):
 def verify(plan, bundle):
     validate("bundle", bundle, "PATH_UNSAFE", 3)
     validate("report", bundle["report"], "PATH_UNSAFE", 3)
-    require(bundle["plan"] == plan.data and bundle["report"]["source_sha"] == plan.snap.sha,
-            "STALE_HEAD", "Rebuild against current snapshot", "", 5)
+    require(
+        bundle["plan"] == plan.data and bundle["report"]["source_sha"] == plan.snap.sha,
+        "STALE_HEAD",
+        "Rebuild against current snapshot",
+        "",
+        5,
+    )
     candidates = iter(bundle["files"])
     manifest = bundle["manifest"]
     if manifest is not None:
         validate("manifest", manifest, "MANIFEST_UNTRUSTED", 3)
-    entries = {e["path"]:e for e in manifest["entries"]} if manifest else {}
+    entries = {e["path"]: e for e in manifest["entries"]} if manifest else {}
     expected, changes = [], {}
     for op in plan.ops:
         path, action = op["path"], op["action"]
@@ -82,21 +103,35 @@ def verify(plan, bundle):
         item = next(candidates, None)
         require(item and item["path"] == path, "PATH_UNSAFE", "Review bundle inventory")
         data = base64.b64decode(item["data"], validate=True)
-        require(digest(data) == item["digest"] and len(data) <= 32*MIB,
-                "PATH_UNSAFE", "Review staged digest", path)
+        require(
+            digest(data) == item["digest"] and len(data) <= 32 * MIB,
+            "PATH_UNSAFE",
+            "Review staged digest",
+            path,
+        )
         if action == "artifact":
             continue
         entry = entries.get(path)
-        require(entry and entry["output_digest"] == digest(data) and entry["status"] == "active"
-                and entry["source"] == op["source"] and entry["profile_version"] == PROFILE
-                and entry["source_digest"] == op["source_digest"]
-                and entry["dependency_digest"] == fingerprint(plan.snap, entry["dependencies"]),
-                "MANIFEST_UNTRUSTED", "Review candidate fingerprints", path)
+        require(
+            entry
+            and entry["output_digest"] == digest(data)
+            and entry["status"] == "active"
+            and entry["source"] == op["source"]
+            and entry["profile_version"] == PROFILE
+            and entry["source_digest"] == op["source_digest"]
+            and entry["dependency_digest"] == fingerprint(plan.snap, entry["dependencies"]),
+            "MANIFEST_UNTRUSTED",
+            "Review candidate fingerprints",
+            path,
+        )
         expected.append(entry)
         if digest(data) != op["expected"]:
             changes[path] = data
-    require(next(candidates, None) is None and plan.manifest(expected) == manifest,
-            "PATH_UNSAFE", "Unexpected bundle or manifest entries")
+    require(
+        next(candidates, None) is None and plan.manifest(expected) == manifest,
+        "PATH_UNSAFE",
+        "Unexpected bundle or manifest entries",
+    )
     if manifest and digest(encode(manifest)) != plan.data["expected_manifest"]:
         changes[MANIFEST] = encode(manifest)
     plan.snap.verify_sources()
@@ -113,8 +148,11 @@ def publish(path, data):
 
 
 def read_json(path, limit, expected=None):
-    require(not path.is_symlink() and path.is_file() and path.stat().st_size <= limit,
-            "PATH_UNSAFE", "Review staging file type and size")
+    require(
+        not path.is_symlink() and path.is_file() and path.stat().st_size <= limit,
+        "PATH_UNSAFE",
+        "Review staging file type and size",
+    )
     raw = path.read_bytes()
     require(not expected or digest(raw) == expected, "PATH_UNSAFE", "Bundle digest mismatch")
     value = json.loads(raw)
@@ -123,6 +161,11 @@ def read_json(path, limit, expected=None):
 
 
 def load_bundle(folder, expected=None):
-    require(not folder.is_symlink() and folder.is_dir() and
-            list(folder.iterdir()) == [folder / "bundle.json"], "PATH_UNSAFE", "Review bundle members")
-    return read_json(folder / "bundle.json", 160*MIB, expected)
+    require(
+        not folder.is_symlink()
+        and folder.is_dir()
+        and list(folder.iterdir()) == [folder / "bundle.json"],
+        "PATH_UNSAFE",
+        "Review bundle members",
+    )
+    return read_json(folder / "bundle.json", 160 * MIB, expected)

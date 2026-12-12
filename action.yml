@@ -1,0 +1,60 @@
+name: Universal Document Bridge
+description: Verify a caller snapshot or synchronize a validated plan
+inputs:
+  phase:
+    description: build or apply
+    required: true
+  config_path:
+    description: Tracked configuration
+    default: .udb.yml
+  mode:
+    description: check or sync
+    default: check
+  sync_strategy:
+    description: Reviewed workflow strategy
+    default: artifact_only
+  digest:
+    description: Digest from the read-only job
+    default: ''
+outputs:
+  result:
+    description: Bridge result
+    value: ${{ steps.bridge.outputs.result }}
+  source_sha:
+    description: Bridge source_sha
+    value: ${{ steps.bridge.outputs.source_sha }}
+  plan_digest:
+    description: Bridge plan_digest
+    value: ${{ steps.bridge.outputs.plan_digest }}
+  transfer:
+    description: Bridge transfer
+    value: ${{ steps.bridge.outputs.transfer }}
+  digest:
+    description: Bridge digest
+    value: ${{ steps.bridge.outputs.digest }}
+  retention:
+    description: Bridge retention
+    value: ${{ steps.bridge.outputs.retention }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.12.14'
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        python -I -m venv "$RUNNER_TEMP/udb-env"
+        "$RUNNER_TEMP/udb-env/bin/python" -I -m pip install --only-binary=:all: --require-hashes -r dependency-lock/requirements.txt
+    - id: bridge
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        UDB_MODE: ${{ inputs.mode }}
+        UDB_STRATEGY: ${{ inputs.sync_strategy }}
+        UDB_CONFIG: ${{ inputs.config_path }}
+        UDB_PHASE: ${{ inputs.phase }}
+        UDB_DIGEST: ${{ inputs.digest }}
+      run: |
+        "$RUNNER_TEMP/udb-env/bin/python" -I -c 'import sys; sys.path.insert(0, "src"); from udb.automation import main; sys.exit(main())'
