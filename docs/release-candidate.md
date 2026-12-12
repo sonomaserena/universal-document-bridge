@@ -16,7 +16,7 @@ Owner authorized completion and release on 2026-12-12 after the patch-first gate
 
 **Scope.** Founder-operated, public, unprotected default branches; direct GFM; trusted push and dispatch triggers only, no pull_request triggers; reviewed config SHA-256; standard hosted ubuntu-24.04 runner. **Excluded:** private-repository writes, protected branches, external forks and PR mode on these pins. Optional rich publishing is artifact-only and review-required.
 
-**Upgrade.** Set both `uses` references to W, keep `config_sha256`, run once: expect one signed manifest-only commit, then a clean repeat. **Rollback.** Restore the previous W and config together; the next run writes a signed manifest-only commit. Existing callers, including Where Stars Hatch, keep their pins until separately upgraded.
+**Upgrade.** Set both `uses` references to W, keep `config_sha256`, run once: expect one signed manifest-only commit, then a clean repeat. **Rollback.** Restore the previous W and config together; the next run writes a signed manifest-only commit. Where Stars Hatch was upgraded on 2026-12-12 (see the [handoff ledger](engineering-handoff.md#where-stars-hatch-upgraded-to-010--2026-12-12-utc)); other callers keep their pins until separately upgraded.
 
 **Not certified.** The scan covers OS packages only, not compiled Haskell dependencies, TeX Live, fonts, Action bundles or EPUBCheck's JARs. Medium and low OS findings remain. Runner-local patching needs the locked Ubuntu packages to stay downloadable; if they disappear, conversion fails closed. Proprietary ownership with third-party compliance; no images or binaries are redistributed.
 
